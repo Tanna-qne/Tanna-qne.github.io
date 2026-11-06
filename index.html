@@ -2,80 +2,85 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>入门书架</title>
-<meta name="description" content="自己生成的入门书，一次读一小节。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tanna-qne 的工程项目：建筑能耗模拟工具链、医院建筑节能研究与节能措施经济性分析。华中科技大学本科，2027 年毕业。">
+<meta name="color-scheme" content="light dark">
+<title>Tanna-qne · 建筑能耗与工程项目</title>
 <style>
-/* 布局：书脊式的书架，一本书一条竖排书脊，点开即读；色调沿用电车深绿 + 纸色 */
-:root { --bg:#f3f1ea; --paper:#fbfaf6; --text:#22281f; --muted:#6c7264; --line:#dcd9cd; --accent:#1f6b4f;
-  --serif:"Noto Serif SC","Songti SC","STSong",serif; --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#141613; --paper:#1c1f1b; --text:#e8eadf; --muted:#9da394; --line:#2f332c; --accent:#6cc79c; color-scheme:dark; }
-}
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:16px/1.7 var(--sans); }
-.wrap { max-width:880px; margin:0 auto; padding-block:calc(48px + env(safe-area-inset-top, 0px)) 64px;
-  padding-left:max(20px, env(safe-area-inset-left, 0px)); padding-right:max(20px, env(safe-area-inset-right, 0px)); }
-header h1 { font:900 clamp(2.2rem, 7vw, 3.4rem)/1.15 var(--serif); margin:0; letter-spacing:.04em; }
-header p { color:var(--muted); margin:.6em 0 0; max-width:34em; }
-.cards-link { display:inline-block; margin-top:14px; padding:8px 16px; border-radius:10px; background:var(--accent);
-  color:var(--paper); text-decoration:none; font-weight:600; }
-.shelf { margin-top:40px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px;
-  padding:28px 20px 0; background:var(--paper); border-radius:6px 6px 0 0; border:1px solid var(--line); border-bottom:0; }
-.board { height:14px; background:var(--accent); border-radius:0 0 6px 6px; opacity:.85; }
-.spine { --c:var(--accent); position:relative; width:76px; height:280px; border-radius:4px 4px 2px 2px;
-  background:var(--c); color:#fff; text-decoration:none; display:flex; flex-direction:column; align-items:center;
-  padding:16px 0 12px; box-shadow:inset -6px 0 0 rgba(0,0,0,.12), inset 3px 0 0 rgba(255,255,255,.12);
-  transition:transform .18s ease; }
-.spine:hover, .spine:focus-visible { transform:translateY(-10px); outline:none; }
-.spine:focus-visible { box-shadow:0 0 0 3px var(--text); }
-.spine .t { writing-mode:vertical-rl; font:600 1.15rem/1.2 var(--serif); letter-spacing:.12em; flex:1; overflow:hidden; }
-.spine .band { width:100%; height:6px; background:rgba(255,255,255,.35); margin:10px 0; }
-.spine .n { font-size:.72rem; opacity:.85; font-variant-numeric:tabular-nums; }
-.spine .bar { position:absolute; left:8px; right:8px; bottom:4px; height:3px; background:rgba(255,255,255,.3); border-radius:2px; }
-.spine .bar i { display:block; height:100%; background:#fff; border-radius:2px; }
-.list { margin-top:40px; display:grid; gap:14px; }
-.card { display:grid; grid-template-columns:10px 1fr; gap:16px; background:var(--paper); border:1px solid var(--line);
-  border-radius:8px; padding:16px 18px; text-decoration:none; color:inherit; }
-.card:hover { border-color:var(--muted); }
-.card .c { background:var(--c); border-radius:3px; }
-.card h2 { font:600 1.25rem/1.4 var(--serif); margin:0; text-wrap:balance; }
-.card .meta { color:var(--muted); font-size:.88rem; margin-top:2px; font-variant-numeric:tabular-nums; }
-.card .chs { margin:.5em 0 0; color:var(--muted); font-size:.9rem; }
-.card .go { display:inline-block; margin-top:.6em; color:var(--accent); font-weight:600; }
-footer { margin-top:48px; color:var(--muted); font-size:.85rem; }
-@media (prefers-reduced-motion: reduce) { .spine { transition:none; } }
-@media (max-width:520px) { .spine { width:64px; height:230px; } .spine .t { font-size:1rem; } }
+:root{--bg:#f5f4ee;--paper:#fffefa;--ink:#1e302c;--muted:#61706a;--line:#d9dfd6;--green:#205847;--soft:#e8eee4;--gold:#b47834;--serif:Georgia,"Noto Serif SC","Songti SC",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans)}a{color:inherit;text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:5px}button,a{-webkit-tap-highlight-color:transparent}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 0;border-bottom:1px solid var(--line)}.brand{font-weight:750;letter-spacing:.02em;text-decoration:none}.brand span{font-weight:400;color:var(--muted);margin-left:12px}nav{display:flex;gap:24px;font-size:13px}nav a{text-decoration:none}nav a:hover{color:var(--green);text-decoration:underline}.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end;padding:45px 0 35px}.eyebrow,.section-label{font-size:11px;letter-spacing:.15em;font-weight:700;color:var(--green);text-transform:uppercase}.hero h1{font:600 clamp(30px,4.3vw,49px)/1.23 var(--serif);letter-spacing:-.035em;margin:10px 0 14px}.hero h1 em{font-style:normal;color:var(--green)}.intro{max-width:530px;margin:0;color:var(--muted)}.about{padding:18px 0 4px 24px;border-left:2px solid var(--line)}.about p{margin:0 0 8px}.about .english{font-size:12px;color:var(--muted)}.status{font-size:12px;color:var(--green);display:flex;align-items:center;gap:7px;margin-top:14px}.dot{width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block}.section-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:14px}.section-head h2{font-size:17px;margin:0;font-weight:650}.section-head span{font-size:12px;color:var(--muted)}.projects{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:16px;align-items:stretch}.project{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;min-width:0}.project.featured{background:var(--green);color:#fff;border-color:var(--green)}.project-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.09em;margin-bottom:28px;color:var(--muted)}.featured .project-top{color:#d5e4d9}.badge{padding:3px 8px;border:1px solid var(--line);border-radius:20px;font-size:10px;letter-spacing:0}.featured .badge{border-color:#6e9482}.project h3{font-size:23px;line-height:1.35;letter-spacing:-.03em;margin:0 0 7px}.project .en{font-size:11px;color:var(--muted);margin:0 0 17px}.featured .en,.featured .description{color:#deeadf}.description{font-size:13px;color:var(--muted);margin:0 0 16px}.deliverable{font-size:12px;padding:12px 0;margin:0 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.featured .deliverable{border-color:#527969}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}.tag{font-size:10px;border-radius:4px;padding:3px 7px;background:var(--soft);color:var(--green)}.featured .tag{background:#366b57;color:#eef5ee}.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;font-size:12px;font-weight:650}.links a{text-decoration:none}.links a:hover{text-decoration:underline}.primary-link{display:inline-block;border-bottom:1px solid currentColor}.details{margin-top:40px;border-top:1px solid var(--line);padding-top:28px}.details h2{font-size:20px;margin:7px 0 12px}.details-lead{max-width:720px;color:var(--muted);font-size:14px;margin:0 0 23px}.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px}.step b{font-size:13px;display:block;margin-bottom:7px}.step p{font-size:12px;color:var(--muted);margin:0}.step small{display:block;color:var(--gold);font-size:10px;letter-spacing:.08em;margin-bottom:10px}.technical-note{font-size:12px;color:var(--muted);margin:16px 0 0}.secondary{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:38px;border-top:1px solid var(--line);padding-top:28px}.secondary h2{font-size:16px;margin:0 0 10px}.secondary p{font-size:13px;color:var(--muted);margin:0 0 14px}.secondary a{font-size:13px}.tool-links{display:flex;gap:20px;flex-wrap:wrap}.reading{font-size:11px;color:var(--muted);margin-top:12px}footer{display:flex;justify-content:space-between;gap:20px;padding:28px 0 30px;margin-top:34px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}footer a{text-decoration:none}
+@media(prefers-color-scheme:dark){:root{--bg:#14201c;--paper:#1b2923;--ink:#e6ece4;--muted:#adbbb0;--line:#36473c;--green:#96c4a8;--soft:#283d30;--gold:#d4a365}.project.featured{background:#224d3b;border-color:#42664f}.featured .tag{background:#37624d}.featured .description,.featured .en{color:#d9e8dc}}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:20px;padding:32px 0}.about{padding:0;border:0}.about p{margin-bottom:3px}.status{margin-top:8px}.projects{grid-template-columns:1fr 1fr}.featured{grid-column:1/-1}.project-top{margin-bottom:18px}.pipeline{grid-template-columns:1fr 1fr}.hero h1{font-size:38px}}
+@media(max-width:540px){.wrap{width:calc(100% - 32px)}header{padding:20px 0}.brand span{display:none}nav{gap:15px;font-size:12px}.hero{padding:29px 0}.hero h1{font-size:33px}.intro{font-size:14px}.projects{grid-template-columns:1fr}.featured{grid-column:auto}.project{padding:21px}.project h3{font-size:23px}.project-top{margin-bottom:18px}.section-head span{display:none}.pipeline,.secondary{grid-template-columns:1fr}.secondary{gap:25px}.details{margin-top:30px}.step{padding:14px}footer{flex-direction:column;gap:5px}.links{gap:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>入门书架</h1>
-    <p>每本书一次只读一小节。例句可以点开听，注音会一天天变淡，读着读着就记住了。</p>
-    <a class="cards-link" href="cards/">记忆卡 →</a>
-  </header>
-  <nav class="shelf" aria-label="书架"><a class="spine" href="yue-book/" data-key="book:29e4bfbd62" data-units="46" style="--c:#1f6b4f" aria-label="粤语原来这么近"><span class="t">粤语原来这么近</span><span class="band"></span><span class="n">8 章</span><span class="bar"><i></i></span></a></nav>
-  <div class="board"></div>
-  <section class="list"><a class="card" href="yue-book/" data-key="book:29e4bfbd62" data-units="46" style="--c:#1f6b4f"><span class="c"></span><span><h2>粤语原来这么近</h2><div class="meta">8 章 · 46 节 · 约 54 分钟 · 57 个可听的例子</div><p class="chs">先别怕、六个声调、句子骨架、高频词……</p><span class="go">开始读 →</span></span></a></section>
-  <footer>共 1 本 · 最近更新 2026-10-18</footer>
+<header>
+<a class="brand" href="./">Tanna-qne<span>Engineering projects</span></a>
+<nav aria-label="主导航"><a href="#projects">项目</a><a href="#toolchain">工具链</a><a href="https://github.com/Tanna-qne">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="page-title">
+<div><div class="eyebrow">Building energy · HVAC · Simulation</div><h1 id="page-title">用模拟理解建筑，<br>把<em>节能方案</em>讲清楚。</h1><p class="intro">我的项目围绕建筑能耗模拟、空调系统与节能改造：从参数化建模和批量模拟，到方案比较、经济性分析与报告展示。</p></div>
+<div class="about"><p><strong>华中科技大学 · 本科在读</strong></p><p class="english">HUST undergraduate · Expected graduation: June 2027</p><p class="english">Interests: building performance, HVAC and retro-commissioning.</p><div class="status"><span class="dot" aria-hidden="true"></span>正在寻找深圳／广州的相关技术实习</div></div>
+</section>
+<section id="projects" aria-labelledby="projects-title">
+<div class="section-head"><h2 id="projects-title">精选工程项目 <span lang="en">/ Selected projects</span></h2><span>先看成果，再了解实现</span></div>
+<div class="projects">
+<article class="project featured">
+<div class="project-top"><span>01 / TOOLCHAIN</span><span class="badge">毕设相关 · 持续开发</span></div>
+<h3>建筑能耗模拟工具链</h3><p class="en" lang="en">Building Energy Simulation Toolchain</p>
+<p class="description">输入建筑尺寸、层数、窗墙比与空调系统，串联自动建模、EnergyPlus 模拟和节能方案比较。</p>
+<p class="deliverable">成果：基准与节能措施模拟、能耗与费用对比、简单回收期及自动化报告。</p>
+<div class="tags"><span class="tag">Python</span><span class="tag">EnergyPlus</span><span class="tag">Ladybug Tools</span><span class="tag">OpenStudio</span></div>
+<div class="links"><a class="primary-link" href="#toolchain">了解工作流程 ↓</a><a href="https://tanna-qne.github.io/building-energy-sensitivity/hospital-energy-study/">查看案例 ↗</a></div>
+</article>
+<article class="project">
+<div class="project-top"><span>02 / CASE STUDY</span><span class="badge">公开报告</span></div>
+<h3>医院建筑节能研究</h3><p class="en" lang="en">Hospital Building Energy Study</p>
+<p class="description">基于 DOE／PNNL 医院原型模型，比较基准建筑与设计案，并逐项评估节能措施。</p>
+<p class="deliverable">成果：与官方结果的对照、年度能耗与 EUI、节能收益及投资回收期分析。</p>
+<div class="tags"><span class="tag">Energy modelling</span><span class="tag">HVAC</span><span class="tag">Retrofit analysis</span></div>
+<div class="links"><a class="primary-link" href="https://tanna-qne.github.io/building-energy-sensitivity/hospital-energy-study/">阅读研究报告 ↗</a></div>
+</article>
+<article class="project">
+<div class="project-top"><span>03 / ANALYSIS</span><span class="badge">数据与报告</span></div>
+<h3>节能措施经济性分析</h3><p class="en" lang="en">Retrofit Payback &amp; Sensitivity Analysis</p>
+<p class="description">比较照明、玻璃贴膜等措施，分析电价和投资成本变化对简单回收期的影响。</p>
+<p class="deliverable">成果：多模型情景结果、CSV 数据、回收期曲线与成本敏感度表。</p>
+<div class="tags"><span class="tag">Scenario analysis</span><span class="tag">Cost–benefit</span><span class="tag">Data visualisation</span></div>
+<div class="links"><a class="primary-link" href="https://tanna-qne.github.io/building-energy-sensitivity/">查看分析 ↗</a><a href="https://github.com/Tanna-qne/building-energy-sensitivity">仓库 ↗</a></div>
+</article>
+</div>
+</section>
+<section class="details" id="toolchain" aria-labelledby="toolchain-title">
+<div class="section-label">Featured project / 毕设相关</div><h2 id="toolchain-title">从建筑参数，到可比较的节能方案</h2>
+<p class="details-lead">把建模、模拟与结果整理连接起来，让同一套流程可以比较不同建筑和改善措施。工具链与上方的医院案例、敏感度分析属于同一条研究与开发路线。</p>
+<div class="pipeline" aria-label="工具链的四个环节">
+<div class="step"><small>STEP 01</small><b>定义建筑</b><p>用参数描述尺寸、楼层、窗墙比、用途和空调系统。</p></div>
+<div class="step"><small>STEP 02</small><b>建立与运行模型</b><p>通过 Ladybug Tools／OpenStudio 生成模型，并使用 EnergyPlus 模拟。</p></div>
+<div class="step"><small>STEP 03</small><b>比较节能措施</b><p>对比基准与改善情景的用电、用气和年度费用。</p></div>
+<div class="step"><small>STEP 04</small><b>形成决策报告</b><p>整理简单回收期、成本假设与敏感度，以网页和数据表展示。</p></div>
+</div>
+<p class="technical-note">以上为模拟研究与工具开发。案例中的节能量属于模型预测，成本采用假设值；具体模型、气象和计算范围见各报告。</p>
+</section>
+<section class="secondary" aria-label="更多内容">
+<div><h2>技术方向</h2><p>建筑能耗模拟 · 节能方案评估 · HVAC 系统分析 · Python 自动化。希望在工程项目中继续接触设计、运行数据与调试业务。</p><a href="https://github.com/Tanna-qne?tab=repositories">浏览全部公开仓库 ↗</a></div>
+<div><h2>学习与小工具</h2><p>工程项目之外，我也做了一些方便自己使用的学习页面。</p><div class="tool-links"><a href="yue-book/">粤语原来这么近 ↗</a><a href="cards/">记忆卡 ↗</a></div><div class="reading" id="reading-progress" aria-live="polite"></div></div>
+</section>
+</main>
+<footer><span>Tanna-qne · Building energy &amp; engineering projects</span><a href="https://github.com/Tanna-qne">GitHub ↗</a></footer>
 </div>
 <script>
-// 读到哪：和每本书的阅读页共用浏览器里的进度
-document.querySelectorAll('[data-key]').forEach(el => {
-  let pos = null;
-  try { const v = localStorage.getItem(el.dataset.key + ':pos'); pos = v === null ? null : JSON.parse(v); } catch (e) {}
-  const total = Number(el.dataset.units);
-  const bar = el.querySelector('.bar i');
-  const go = el.querySelector('.go');
-  if (pos === null) { if (go) go.textContent = '开始读 →'; return; }
-  const pct = Math.round((pos + 1) / total * 100);
-  if (bar) bar.style.width = pct + '%';
-  if (go) go.textContent = `读到第 ${pos + 1} / ${total} 节，接着读 →`;
-});
+try {
+  const raw = localStorage.getItem('book:29e4bfbd62:pos');
+  const position = raw === null ? null : JSON.parse(raw);
+  if (Number.isInteger(position) && position >= 0 && position < 46) {
+    document.getElementById('reading-progress').textContent = '粤语阅读进度：第 ' + (position + 1) + ' / 46 节';
+  }
+} catch (_) {}
 </script>
 </body>
 </html>
