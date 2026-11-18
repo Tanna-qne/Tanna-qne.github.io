@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Tanna-qne 的工程项目：建筑能耗模拟工具链、医院建筑节能研究与节能措施经济性分析。华中科技大学本科，2027 年毕业。">
+<meta name="description" content="Tanna-qne 的工程项目：长兴服务区逐时用电建模、建筑能耗模拟工具链与医院建筑节能研究。华中科技大学本科，2027 年毕业。">
 <meta name="color-scheme" content="light dark">
 <title>Tanna-qne · 建筑能耗与工程项目</title>
 <style>
@@ -30,7 +30,14 @@
 <div class="section-head"><h2 id="projects-title">精选工程项目 <span lang="en">/ Selected projects</span></h2><span>先看成果，再了解实现</span></div>
 <div class="projects">
 <article class="project featured">
-<div class="project-top"><span>01 / TOOLCHAIN</span><span class="badge">毕设相关 · 持续开发</span></div>
+<div class="project-top"><span class="badge">毕业设计 · 进行中</span></div>
+<h3>长兴高速公路服务区</h3><p class="en" lang="en">Hourly Electricity Load Modelling</p>
+<p class="description">用 EnergyPlus 建立逐时用电模型，对照服务区 24 小时参考负荷，检查日总量和峰谷时段。</p>
+<div class="tags"><span class="tag">EnergyPlus</span><span class="tag">逐时负荷</span><span class="tag">模型评估</span></div>
+<div class="links"><a class="primary-link" href="#changxing">查看毕设案例 ↓</a></div>
+</article>
+<article class="project">
+<div class="project-top"><span class="badge">持续开发</span></div>
 <h3>建筑能耗模拟工具链</h3><p class="en" lang="en">Building Energy Simulation Toolchain</p>
 <p class="description">输入建筑尺寸、层数、窗墙比与空调系统，串联自动建模、EnergyPlus 模拟和节能方案比较。</p>
 <p class="deliverable">成果：基准与节能措施模拟、能耗与费用对比、简单回收期及自动化报告。</p>
@@ -38,25 +45,27 @@
 <div class="links"><a class="primary-link" href="#toolchain">了解工作流程 ↓</a><a href="https://tanna-qne.github.io/building-energy-sensitivity/hospital-energy-study/">查看案例 ↗</a></div>
 </article>
 <article class="project">
-<div class="project-top"><span>02 / CASE STUDY</span><span class="badge">公开报告</span></div>
+<div class="project-top"><span class="badge">公开报告</span></div>
 <h3>医院建筑节能研究</h3><p class="en" lang="en">Hospital Building Energy Study</p>
 <p class="description">基于 DOE／PNNL 医院原型模型，比较基准建筑与设计案，并逐项评估节能措施。</p>
 <p class="deliverable">成果：与官方结果的对照、年度能耗与 EUI、节能收益及投资回收期分析。</p>
 <div class="tags"><span class="tag">Energy modelling</span><span class="tag">HVAC</span><span class="tag">Retrofit analysis</span></div>
-<div class="links"><a class="primary-link" href="https://tanna-qne.github.io/building-energy-sensitivity/hospital-energy-study/">阅读研究报告 ↗</a></div>
-</article>
-<article class="project">
-<div class="project-top"><span>03 / ANALYSIS</span><span class="badge">数据与报告</span></div>
-<h3>节能措施经济性分析</h3><p class="en" lang="en">Retrofit Payback &amp; Sensitivity Analysis</p>
-<p class="description">比较照明、玻璃贴膜等措施，分析电价和投资成本变化对简单回收期的影响。</p>
-<p class="deliverable">成果：多模型情景结果、CSV 数据、回收期曲线与成本敏感度表。</p>
-<div class="tags"><span class="tag">Scenario analysis</span><span class="tag">Cost–benefit</span><span class="tag">Data visualisation</span></div>
-<div class="links"><a class="primary-link" href="https://tanna-qne.github.io/building-energy-sensitivity/">查看分析 ↗</a><a href="https://github.com/Tanna-qne/building-energy-sensitivity">仓库 ↗</a></div>
+<div class="links"><a class="primary-link" href="https://tanna-qne.github.io/building-energy-sensitivity/hospital-energy-study/">阅读研究报告 ↗</a><a href="https://tanna-qne.github.io/building-energy-sensitivity/">敏感度分析 ↗</a></div>
 </article>
 </div>
 </section>
+<section class="details" id="changxing" aria-labelledby="changxing-title">
+<h2 id="changxing-title">长兴服务区逐时用电负荷建模</h2>
+<p class="details-lead">以原表的 24 小时服务区基础侧负荷作为对照，分析范围排除充电站用电。综合楼与室外附属设施分别核算，室外照明按灯具数量、额定功率和启停时段估算。</p>
+<div class="pipeline" aria-label="初版模型核对结果">
+<div class="step"><b>日总电量 +2.8%</b><p>初版模拟较参考日总量偏高。</p></div>
+<div class="step"><b>午间峰值偏低</b><p>12:00–13:00 的模拟负荷明显低于参考曲线。</p></div>
+<div class="step"><b>下午低谷偏高</b><p>15:00–16:00 的模拟负荷明显高于参考曲线。</p></div>
+</div>
+<p class="technical-note">这些是初版模型的单日对照结果。当前正按设备分项和运行时段追查偏差，并评估建模假设对 7 月逐时模拟结果的影响。</p>
+</section>
 <section class="details" id="toolchain" aria-labelledby="toolchain-title">
-<div class="section-label">Featured project / 毕设相关</div><h2 id="toolchain-title">从建筑参数，到可比较的节能方案</h2>
+<div class="section-label">工作流程</div><h2 id="toolchain-title">从建筑参数，到可比较的节能方案</h2>
 <p class="details-lead">把建模、模拟与结果整理连接起来，让同一套流程可以比较不同建筑和改善措施。工具链与上方的医院案例、敏感度分析属于同一条研究与开发路线。</p>
 <div class="pipeline" aria-label="工具链的四个环节">
 <div class="step"><small>STEP 01</small><b>定义建筑</b><p>用参数描述尺寸、楼层、窗墙比、用途和空调系统。</p></div>
@@ -68,7 +77,7 @@
 </section>
 <section class="secondary" aria-label="更多内容">
 <div><h2>技术方向</h2><p>建筑能耗模拟 · 节能方案评估 · HVAC 系统分析 · Python 自动化。希望在工程项目中继续接触设计、运行数据与调试业务。</p><a href="https://github.com/Tanna-qne?tab=repositories">浏览全部公开仓库 ↗</a></div>
-<div><h2>学习与小工具</h2><p>工程项目之外，我也做了一些方便自己使用的学习页面。</p><div class="tool-links"><a href="yue-book/">粤语原来这么近 ↗</a><a href="cards/">记忆卡 ↗</a></div><div class="reading" id="reading-progress" aria-live="polite"></div></div>
+<div><h2>其他作品</h2><div class="tool-links"><a href="https://tanna-qne.github.io/qishen-10min/">起身十分钟 ↗</a><a href="yue-book/">粤语原来这么近 ↗</a><a href="cards/">记忆卡 ↗</a></div><div class="reading" id="reading-progress" aria-live="polite"></div></div>
 </section>
 </main>
 <footer><span>Tanna-qne · Building energy &amp; engineering projects</span><a href="https://github.com/Tanna-qne">GitHub ↗</a></footer>
