@@ -1,0 +1,1 @@
+{"name": "又见", "short_name": "又见", "display": "standalone", "start_url": "./", "scope": "./", "background_color": "#f5f5ef", "theme_color": "#f5f5ef", "icons": [{"src": "./icon192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./icon512.png", "sizes": "512x512", "type": "image/png"}]}
