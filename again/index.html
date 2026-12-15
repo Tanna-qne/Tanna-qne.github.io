@@ -1,49 +1,65 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="又见"><meta name="theme-color" content="#f5f5ef"><title>又见 · 今天</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="又见"><meta name="theme-color" content="#f8faf7"><title>又见 · 今天</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#253f36;font:16px/1.75 system-ui,"PingFang SC",sans-serif}main{max-width:680px;margin:auto;padding:24px 19px 80px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin-bottom:22px}b.logo{font-size:22px;letter-spacing:3px}b.logo:before{content:'◒';color:#db784e;margin-right:7px}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #dce2d9;background:#fff;border-radius:13px;padding:11px 14px;cursor:pointer}button:hover{background:#edf1e7}button:active{transform:scale(.98)}button,small{font-size:14px}small{color:#5b7068}nav{justify-content:start}nav button{border:none;background:none;padding:7px 12px}nav .on,.primary,.primary:hover{background:#235844;color:white}section{background:#fffef9;padding:24px;border-radius:23px;margin:14px 0;border:1px solid #e6e7de}h1,h2,p{margin:6px 0 12px}h1{font:600 31px/1.5 serif}h2{font-size:20px}p{white-space:pre-line;overflow-wrap:anywhere}article{background:#e0ecdf;border-radius:23px;overflow:hidden}article div{padding:24px 24px 0;position:relative;z-index:1}svg{width:100%;display:block;margin-top:-24px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.actions button{flex:auto}input,textarea,select{width:100%;margin:6px 0 12px;cursor:text}hr{border:0;border-top:1px solid #e3e7df;margin:18px 0}footer{text-align:center;font-size:12px;color:#63756c;margin:22px}details{margin:14px 0}summary{cursor:pointer}#tip{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);border-radius:16px;background:#254939;color:white;padding:12px 18px;width:min(90%,450px);z-index:3}li{margin-bottom:10px;overflow-wrap:anywhere}@media(max-width:420px){section{padding:18px}nav button{padding:6px 9px}h1{font-size:27px}}
-
-body{overflow-wrap:anywhere}main{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(125px + env(safe-area-inset-bottom))}nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:680px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#fffef9fa;border-top:1px solid #dae4da;z-index:4;justify-content:space-around}nav button{flex:1;min-height:48px;font-weight:600}header:after{content:'一步一步，慢慢来';font-size:14px;color:#577360}button,summary{min-height:44px;touch-action:manipulation}textarea{min-height:115px}#tip{bottom:calc(86px + env(safe-area-inset-bottom))}input,textarea,select{min-width:0;max-width:100%;font-size:16px}header{margin-bottom:16px}footer{font-size:13px}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M2 5l6 6 6-6' stroke='%23235844' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
+*{box-sizing:border-box}body{margin:0;background:#f8faf7;color:#18352a;font:16px/1.6 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere}main{max-width:540px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 25px calc(60px + env(safe-area-inset-bottom))}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:clamp(42px,11vh,105px)}strong{color:#176448;font: bold 23px serif;letter-spacing:.14em}h1{font-size:clamp(26px,6vw,32px);font-weight:600;line-height:1.42;margin:12px 0 24px}button,summary{font:inherit;font-weight:500;color:#176448;border:none;background:none;cursor:pointer;min-height:46px;padding:10px 0;touch-action:manipulation}button:active{opacity:.65}.solid{background:#176448;border-radius:12px;color:white;width:100%;padding:14px;margin-top:20px}.row button{flex:1}header button{padding:0 12px;margin-right:-12px;font-size:22px;letter-spacing:2px}input,textarea,select{display:block;font:inherit;color:inherit;width:100%;min-width:0;border:none;border-bottom:1px solid #c7d5cb;padding:12px 0;border-radius:0;background:none;margin-bottom:18px}input:focus,textarea:focus{outline:none;border-bottom-color:#176448}input[type=date]{min-height:50px;text-align:left}textarea{min-height:96px}label,small{font-size:14px;color:#51695d}label input,label textarea{font-size:17px}p{white-space:pre-line}details{border-bottom:1px solid #dee6df;padding:6px 0}summary{list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right}details[open] summary:after{content:'−'}.note{border-left:2px solid #afcdb9;padding-left:13px;color:#426051}.line{width:100%;text-align:left;border-bottom:1px solid #dee6df;padding:15px 0}#tip{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);background:#18352a;color:white;padding:12px 18px;width:max-content;max-width:88%;border-radius:12px;pointer-events:none}#warning{color:#984125}
 </style>
-<main><header><b class="logo">又见</b><nav id="nav"></nav></header><div id="page"></div><footer id="status"></footer></main><div id="tip" hidden role="status"></div>
+<main><header><strong>又见</strong><button id="menu" aria-label="更多" onclick="go(view==='home'?'more':'home')">•••</button></header><div id="page"></div><small id="warning"></small></main><div role="status" id="tip" hidden></div>
 <script>
+
 const $=id=>document.getElementById(id),day=86400000,now=()=>new Date(),date=(d=now())=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),shift=n=>date(new Date(+now()+n*day)),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let demo={title:'完成一本读书笔记',due:shift(9),steps:['选出感兴趣的章节','写出第一段笔记','整理成一页摘要'],i:1,history:[[shift(-10),'完成','选出感兴趣的章节'],[shift(-10),'卡点','不知道该从哪里下笔']],sample:true},s={projects:[demo],current:0,points:0,wishes:[]},tab=0,mode='',timer,ok=true
+let s={projects:[],current:0,points:0,wishes:[]},timer,ok=true,view='home'
 try{s=JSON.parse(localStorage.getItem('again-mobile-v1'))||s}catch{ok=false}
 function save(){try{localStorage.setItem('again-mobile-v1',JSON.stringify(s))}catch{ok=false}}
 function toast(t){$('tip').textContent=t;$('tip').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('tip').hidden=true,5500)}
-function go(t=tab,m=''){if(t!=tab)window.scrollTo(0,0);mode=m;tab=t;render();if(m>=1&&m<=7)document.querySelector('section')?.scrollIntoView({block:'nearest'})}
-const project=()=>s.projects[s.current],btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>'
-function render(){
-let p=project(),left=p.steps.length-p.i,days=Math.round((Date.parse(p.due)-Date.parse(date()))/day)+1,last=p.history.at(-1),gap=last?(Date.parse(date())-Date.parse(last[0]))/day:0,step=esc(p.steps[p.i]||'全部阶段已经完成'),note=p.history.filter(x=>x[1]=='卡点'||x[1]=='下一步').at(-1),cue=note&&p.history.lastIndexOf(note)>p.history.map(x=>x[1]).lastIndexOf('完成')?esc(note[2]):'',plan=!left?'可以休息了。成果都在回顾里。':days<left?'时间偏紧，先核对哪些阶段可以缩减。原截止日保留。':'本阶段建议在 '+shift(Math.floor(days/left)-1).slice(5).replace('-',' 月 ')+' 日前完成。'
-$('nav').innerHTML=['今天','回顾','设置'].map((v,i)=>btn(v,'go('+i+')',i==tab?'on':'')).join('')
-$('status').textContent=(p.sample?'演示项目 · 不计入真实奖励':'个人项目')+' · '+(ok?'仅保存在本机':'临时模式，关闭后可能丢失')+' · 离线引导'
-let head='<small>'+esc(p.title)+'　·　'+p.due+' 截止</small>'
-let body=''
-if(tab==0){
-body='<article><div><small>'+date().replaceAll('-',' / ')+'　'+(p.sample?'体验模式':'我的计划')+'</small><h1>'+(!left?'这件事，你做完了。':gap>=2?'回来啦，接着走吧。':'今天，走一小步。')+'</h1><p>'+(gap>=2?'隔了 '+gap+' 天，上次的成果还在。':'')+(p.i?'你已经完成了「'+esc(p.steps[p.i-1])+'」。':'先把第一步变得容易一点。')+'</p></div>'+art+'</article><section>'+head+'<h2>'+step+'</h2><small>'+plan+'</small>'+(cue?'<p>上次记下了「'+cue+'」</p>':'')
-if(left){
-if(!mode)body+='<div class="actions">'+btn('我卡住了','go(0,1)','primary')+btn('记下进展','go(0,2)')+btn('完成这一阶段','go(0,3)')+'</div>'
-else if(mode==1)body+='<hr>哪种感觉更接近？<div class="actions">'+['看不懂','怕做错','没力气','说不清'].map((a,i)=>btn(a,'go(0,'+(i+4)+')')).join('')+'</div>'
-else body+='<hr><p>'+(['','','今天做到了哪里？下次从哪里接着做？','你做出了什么？留一句能说明结果的话。',p.sample&&p.i===1?'先找到一句你没读懂的话。把它拆成两半，试着用自己的话讲前半句。':'挑出最陌生的一个词，写下它可能会影响哪一步。','先复制一份，在副本上只改一项。你想验证什么？','可以今天就停。只留一句下次打开哪个文件、从哪里继续。','想象现在已经打开了项目。第一个让你想关掉它的地方在哪里？'][mode])+'</p><textarea id="note" maxlength="500" placeholder="写一句就好"></textarea>'+btn(mode==3?'确认完成':mode==2?'保存进展':'记下卡点和下一步','record()','primary')
-if(mode)body+=' '+btn('返回','go(0)')
+
+const project=()=>s.projects[s.current],val=id=>$(id).value.trim(),btn=(t,f,c='')=>'<button type="button" class="'+c+'" onclick="'+f+'">'+t+'</button>'
+if(project()?.sample){let idx=s.projects.findIndex(q=>!q.sample);if(idx>=0)s.current=idx}
+function go(v='home',n=0){
+ view=v
+ let p=project(),real=p&&!p.sample,html='',rest=real?p.steps.slice(p.i):[],last=p?.history.at(-1)
+ $('menu').textContent=v=='home'?'•••':'×'
+ $('menu').setAttribute('aria-label',v=='home'?'更多':'关闭')
+ if(v=='new'||v=='edit'||(!real&&v=='home')){
+ let edit=v=='edit'
+ html='<h1>'+(edit?'调整目标':'想完成什么？')+'</h1><input aria-label="目标" id="title" maxlength="160" placeholder="写下一个目标" value="'+(edit?esc(p.title):'')+'"><label>截止日期<input id="due" type="date" value="'+(edit?p.due:'')+'"></label><details '+(edit?'open':'')+'><summary>分阶段</summary><textarea id="steps" aria-label="剩余阶段" placeholder="每行写一步">'+(edit?esc(rest.join('\n')):'')+'</textarea></details>'+btn(edit?'保存':'开始','submitPlan('+edit+')','solid')
+ }else if(v=='home'){
+ let days=Math.round((Date.parse(p.due)-Date.parse(date()))/day)+1
+ let when=rest.length>1&&days>=rest.length?'这一步 '+shift(Math.floor(days/rest.length)-1).slice(5).replace('-','/')+' 前完成 · ':''
+ html='<small>'+(rest.length&&rest[0]!==p.title?esc(p.title)+'<br>':'')+when+p.due+' 截止</small><h1>'+esc(rest[0]||(p.title+' · 已完成'))+'</h1>'
+ if(rest.length){
+ if(last&&last[1]!='完成')html+='<p class="note">'+esc(last[2])+'</p>'
+ html+=btn('我卡住了',"go('stuck')",'solid')+'<div class="row">'+btn('记进展',"go('note',4)")+btn(rest.length>1?'完成这一步':'完成目标',"go('note',5)")+'</div>'
+ }else html+=btn('新建目标',"go('new')",'solid')
+ }else if(v=='stuck'){
+ html='<h1>卡在哪里？</h1>'+['看不懂','怕做错','没力气','说不清'].map((x,i)=>btn(x,"go('note',"+i+")",'line')).join('')
+ }else if(v=='note'){
+ let prompts=['哪个词最难懂？','先在副本上试，最想验证什么？','今天可以停。下次从哪儿继续？','哪一步让你想停下来？','下次从哪儿继续？','这一步做出了什么？']
+ html='<small>'+esc(rest[0])+'</small><h1>'+prompts[n]+'</h1><textarea id="note" aria-label="记录" placeholder="写一句就好"></textarea>'+btn(n==5?'确认完成':'记下','record('+n+')','solid')
+ }else if(v=='more'){
+ let options=s.projects.map((q,i)=>q.sample?'':'<option value="'+i+'" '+(s.current==i?'selected':'')+'>'+esc(q.title)+'</option>').join('')
+ if(real)html+=(s.projects.filter(q=>!q.sample).length>1?'<select aria-label="切换目标" onchange="s.current=+this.value;save();go()">'+options+'</select>':'')+btn('回顾',"go('history')",'line')+(rest.length?btn('调整目标',"go('edit')",'line'):'')
+ html+=btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
+ }else if(v=='history'){
+ let start=shift(-((now().getDay()+6)%7)),all=p.history.slice().reverse(),list=a=>a.map(x=>'<small>'+x[0]+' · '+x[1]+'</small><p>'+esc(x[2])+'</p>').join('')
+ html='<h1>这周</h1>'+(list(all.filter(x=>x[0]>=start))||'还没有记录。')+(all.some(x=>x[0]<start)?'<details><summary>以前</summary>'+list(all.filter(x=>x[0]<start))+'</details>':'')
+ }
+ $('page').innerHTML=html
+ $('warning').textContent=ok?'':'保存失败，请先保留重要记录。'
+ window.scrollTo(0,0)
 }
-body+='</section>'+btn('＋ 新建自己的目标','go(2,8)')
-}else if(tab==1){
-let start=shift(-((now().getDay()+6)%7)-(mode==9?7:0)),hist=p.history.filter(x=>x[0]>=start&&x[0]<new Date(Date.parse(start)+7*day).toISOString().slice(0,10)),a=hist.filter(x=>x[1]=='完成'),b=hist.filter(x=>x[1]=='卡点')
-body='<section>'+head+'<h2>'+(mode==9?'上周':'本周')+'记录</h2>'+btn(mode==9?'查看本周':'查看上周','go(1,'+(mode==9?0:9)+')')+'<p><small>'+start+' 起的一周</small></p><h2>周中 · 有什么还没弄明白？</h2><p>'+esc(b.at(-1)?.[2]||'没有记下卡点。')+'</p><hr><h2>周末 · 哪些事有了结果？</h2><p>'+esc(a.map(x=>x[2]).join('\n')||'这一周还没有记下阶段成果。')+'</p><p>当前接续点　'+(cue||step)+'</p><small>'+plan+'</small></section><section><h2>一路走来</h2>'+p.history.slice().reverse().map(x=>'<small>'+x[0]+' · '+x[1]+'</small><p>'+esc(x[2])+'</p>').join('')+'</section>'
-}else{
-body='<section><h2>我的项目</h2><select onchange="s.current=+this.value;save();go(0)">'+s.projects.map((q,i)=>'<option value="'+i+'" '+(i==s.current?'selected':'')+'>'+esc(q.title)+'</option>').join('')+'</select><details '+(mode==8?'open':'')+'><summary>＋ 新建目标</summary><input id="title" placeholder="想做成什么？"><label>最终截止日<input id="due" type="date" min="'+date()+'" value="'+shift(14)+'"></label>每行写一个能验收的阶段成果<textarea id="steps" rows="4" placeholder="例如，写完第一段"></textarea>'+btn('开始','create()','primary')+'</details><details><summary>调整当前计划</summary><input id="end" type="date" value="'+p.due+'"><textarea id="todo">'+esc(p.steps.slice(p.i).join('\n'))+'</textarea>'+btn('确认更新剩余阶段和日期','edit()')+'</details></section><section><h2>愿望清单</h2><small>只在攒满整百或解锁时提醒。积分没有现金价值。</small>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?'　✓ 已解锁':'')+'</p>').join('')+'<input id="wish" placeholder="例如 喜欢的书"><select id="cost"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</section>'
+function submitPlan(edit){
+ let title=val('title'),due=val('due'),steps=val('steps').split('\n').map(x=>x.trim()).filter(Boolean)
+ if(!title||!due||(!edit&&due<date()))return toast('请填写目标和有效的截止日期')
+ if(!steps.length)steps=[title]
+ if(edit){let p=project();p.title=title;p.due=due;p.steps=p.steps.slice(0,p.i).concat(steps)}
+ else s.current=s.projects.push({title,due,steps,i:0,history:[]})-1
+ save();go()
 }
-$('page').innerHTML=body}
-function val(id){return $(id).value.trim()}
-function lines(id){return [...new Set(val(id).split('\n').map(x=>x.trim()).filter(Boolean))]}
-function create(){let steps=lines('steps');if(!steps.length||!val('title')||val('due')<date())return toast('请填写目标、有效日期和阶段');s.current=s.projects.push({steps,title:val('title'),due:val('due'),i:0,history:[]})-1;save();go(0)}
-function edit(){let p=project(),l=lines('todo');if(!val('end')||!l.length||l.some(x=>p.steps.slice(0,p.i).includes(x)))return toast('请填写日期和未完成的阶段');p.due=val('end');p.steps=p.steps.slice(0,p.i).concat(l);save();go(0)}
 function unlock(){return s.wishes.filter(w=>!w.done&&s.points>=w.cost).map(w=>{w.done=true;return '已解锁 '+w.name+'，想买时再决定。'}).join(' ')}
-function wish(){if(!val('wish'))return;s.wishes.push({name:val('wish'),cost:+val('cost')});toast(unlock()||'愿望收好了。');save();go(2)}
-function record(){let p=project(),t=val('note');if(!t)return toast('先留一句具体记录吧');let msg='记住了，下次就从这里继续。',type=mode==3?'完成':mode==2?'下一步':'卡点';if(mode==3){t=p.steps[p.i++]+' · '+t;msg='这一阶段有成果了。今天可以停在这里。';if(!p.sample){s.points+=50;msg=unlock()||(s.points%100?msg:'已攒满 '+s.points+' 分。')}}p.history.push([date(),type,t]);save();go(0);toast(msg)}
-const art='<svg viewBox="0 0 600 145" aria-hidden="true"><circle cx="485" cy="50" r="36" fill="#f4b075"/><path fill="#b5d2bf" d="M0 100Q100 30 220 80T450 78T600 60V150H0"/><path fill="#75a78a" d="M0 60Q80 54 218 102T600 68V150H0"/><path fill="#376e59" d="M0 130Q160 80 300 120T600 95V150H0"/><path fill="#ffefd0" d="M230 145Q240 125 360 115T430 93Q504 110 387 121T310 145"/><g transform="translate(347 89)" fill="#264b3b"><path stroke="#264b3b" stroke-width="4" d="M5 16L1 29M9 16L16 27"/><circle cx="7" r="6"/><path fill="#d86942" d="M1 5H13L17 20H-3Z"/><rect x="-6" y="6" width="8" height="12" rx="3"/></g><path stroke="#3f6955" stroke-width="2" fill="none" d="M380 38q7 -3 12 4q4 -7 11 -6M360 22q4 -2 8 2q3 -5 8 -4"/></svg>'
-render()
-let renderedDay=date()
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&date()!=renderedDay&&!mode&&tab!=2){renderedDay=date();render()}})
+function wish(){if(!val('wish'))return;s.wishes.push({name:val('wish'),cost:+val('cost')});toast(unlock()||'愿望收好了。');save();go("more")}
+
+function record(n){let p=project(),t=val('note');if(!t)return toast('留一句记录吧')
+ let msg='记下了。'
+ if(n==5){t=p.steps[p.i++]+' · '+t;s.points+=50;msg=unlock()||(s.points%100?'这一步完成了。':'已攒满 '+s.points+' 分。')}
+ p.history.push([date(),n==5?'完成':n==4?'下一步':'卡点',t]);save();go();toast(msg)}
+go()
 </script></html>
