@@ -13,6 +13,54 @@ function toast(t){$('tip').textContent=t;$('tip').hidden=false;clearTimeout(time
 
 const project=()=>s.projects[s.current],val=id=>$(id).value.trim(),btn=(t,f,c='')=>'<button type="button" class="'+c+'" onclick="'+f+'">'+t+'</button>'
 if(project()?.sample){let idx=s.projects.findIndex(q=>!q.sample);if(idx>=0)s.current=idx}
+
+function quizUrl(raw){
+ try{
+  let u=new URL(raw)
+  if(u.protocol!='https:'||!['quizlet.com','www.quizlet.com'].includes(u.hostname)||u.port||u.username||u.password||u.pathname=='/')return ''
+  return u.href
+ }catch{return ''}
+}
+function quizRows(raw){
+ let rows=[],seen=new Set()
+ for(let line of raw.split(/\r?\n/)){
+  if(!line.trim()||line.trim().startsWith('```'))continue
+  let cells=line.split(line.includes('\t')?'\t':'｜').map(x=>x.trim())
+  if(cells.length!==2||!cells[0]||!cells[1])throw Error('每行写一张卡，用 ｜ 分隔正反面')
+  let row=cells.join('\t')
+  if(!seen.has(row)){seen.add(row);rows.push(row)}
+ }
+ return rows
+}
+function quizPage(p){
+ const url=p&&quizUrl(p.quiz||'')
+ let h='<small>'+esc(p?p.title:'练习卡')+'</small><h1>Quizlet</h1>'
+ if(url)h+='<a class="solid" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">打开学习集</a>'+btn('记录这次复习',"go('review')",'line')
+ if(p)h+='<details '+(url?'':'open')+'><summary>'+(url?'更换学习集':'关联已有学习集')+'</summary><label>在 Quizlet 中分享学习集，复制链接到这里<input id="qurl" type="url" placeholder="https://quizlet.com/…" value="'+esc(url)+'"></label>'+btn('保存链接','linkQuiz()')+(url?btn('解除关联','linkQuiz(true)'):'')+'</details>'
+ else h+='<p>建好目标后，可以在这里保存学习集链接。</p>'
+ return h+'<details '+(url?'':'open')+'><summary>制作卡片</summary><small>每行一张，用 ｜ 或制表符分隔。只粘贴你想导入的内容。</small><textarea rows="5" id="qcards" aria-label="卡片内容" placeholder="go for a walk｜散步" oninput="saveCards()">'+esc((p||s).quizDraft||'')+'</textarea>'+btn('复制导入文本','copyQuiz()','solid')+'<p><small>在 <a href="https://quizlet.com/create-set" target="_blank" rel="noopener noreferrer">Quizlet 网页版</a> 选择导入，粘贴后选「制表符」和「换行」，检查预览与可见范围再保存。</small></p></details><details><summary>让 Dify 帮我出卡</summary><p>在对应的陪练对话中发送下面这句话，再把结果粘到「制作卡片」。</p><textarea id="qprompt" aria-label="制卡指令" rows="5" readonly>只用这次我卡住或答错的内容，做最多三张 Quizlet 卡片。每张只考一个点，从原例到变式。只输出每行一张的纯文本，格式为问题｜简短答案。不要标题或编号。没有错题就先问我想复习什么。</textarea>'+btn('复制指令',"copyQuiz(true)")+'</details>'
+}
+function activeQuiz(){let p=project();return p&&!p.sample?p:s}
+function saveCards(){activeQuiz().quizDraft=$('qcards').value;save()}
+function linkQuiz(remove=false){
+ let p=activeQuiz(),url=quizUrl(val('qurl'))
+ if(!remove&&!url)return toast('请粘贴 quizlet.com 的 HTTPS 学习集链接')
+ p.quiz=remove?'':url;save();go('quiz')
+}
+async function copyQuiz(prompt=false){
+ let box=$(prompt?'qprompt':'qcards'),rows
+ try{if(!prompt)rows=quizRows(box.value)}catch(e){return toast(e.message)}
+ if(!prompt&&!rows.length)return toast('先填一张卡片')
+ let out=prompt?box.value:rows.join('\n')
+ try{await navigator.clipboard.writeText(out);toast(prompt?'已复制指令':'已复制 '+rows.length+' 张卡片')}
+ catch{box.value=out;box.focus();box.select();toast('请长按选中文字，点复制')}
+}
+function logQuiz(){
+ let t=val('qlog')
+ if(!t)return toast('写下一个下次想复习的点')
+ project().history.push([date(),'Quizlet',t]);save();go()
+}
+
 function go(v='home',n=0){
  view=v
  let p=project(),real=p&&!p.sample,html='',rest=real?p.steps.slice(p.i):[],last=p?.history.at(-1)
@@ -34,10 +82,12 @@ function go(v='home',n=0){
  }else if(v=='note'){
  let prompts=['哪个词最难懂？','先在副本上试，最想验证什么？','今天可以停。下次从哪儿继续？','哪一步让你想停下来？','下次从哪儿继续？','这一步做出了什么？']
  html='<small>'+esc(rest[0])+'</small><h1>'+prompts[n]+'</h1><textarea id="note" aria-label="记录" placeholder="写一句就好"></textarea>'+btn(n==5?'确认完成':'记下','record('+n+')','solid')
+ }else if(v=='quiz'){html=quizPage(real?p:null)
+ }else if(v=='review'){html='<small>Quizlet · '+esc(p.title)+'</small><h1>下次想再练什么？</h1><textarea id="qlog" aria-label="复习记录" placeholder="例如，还是分不清 False 和 Not Given"></textarea>'+btn('记下','logQuiz()','solid')
  }else if(v=='more'){
  let options=s.projects.map((q,i)=>q.sample?'':'<option value="'+i+'" '+(s.current==i?'selected':'')+'>'+esc(q.title)+'</option>').join('')
  if(real)html+=(s.projects.filter(q=>!q.sample).length>1?'<select aria-label="切换目标" onchange="s.current=+this.value;save();go()">'+options+'</select>':'')+btn('回顾',"go('history')",'line')+(rest.length?btn('调整目标',"go('edit')",'line'):'')
- html+=btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
+ html+=btn('Quizlet',"go('quiz')",'line')+btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
  }else if(v=='history'){
  let start=shift(-((now().getDay()+6)%7)),all=p.history.slice().reverse(),list=a=>a.map(x=>'<small>'+x[0]+' · '+x[1]+'</small><p>'+esc(x[2])+'</p>').join('')
  html='<h1>这周</h1>'+(list(all.filter(x=>x[0]>=start))||'还没有记录。')+(all.some(x=>x[0]<start)?'<details><summary>以前</summary>'+list(all.filter(x=>x[0]<start))+'</details>':'')
