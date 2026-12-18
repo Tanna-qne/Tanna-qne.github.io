@@ -22,5 +22,11 @@
 ["That doesn’t necessarily mean one causes the other.","not necessarily · 未必","A higher price doesn’t necessarily mean better quality."],
 ["We can’t rule out other explanations.","rule out · 排除","We can’t rule out a measurement error."],
 ["The gap may be partly due to differences in age.","be partly due to · 部分归因于","The delay was partly due to fog."],
-["People who cycle report less stress. Does cycling reduce stress?","承认关联 → 提出另一解释","Possibly, but we can’t rule out other factors. Cyclists might have shorter commutes."]]}
+["People who cycle report less stress. Does cycling reduce stress?","承认关联 → 提出另一解释","Possibly, but we can’t rule out other factors. Cyclists might have shorter commutes."]]},
+{"id":"2026-12-22","name":"占比与降幅","cards":[
+["Heating accounts for nearly half of our energy use.","account for + 比例 · 占","Online orders accounted for a third of all sales."],
+["Lower fuel prices partly account for the drop in fares.","account for + 变化 · 解释原因","A shorter commute might account for the difference in stress levels."],
+["The share of commuters who drive fell from 60% to 45%.","the share of A who do B · A 中做 B 的占比","The share of graduates who found work within six months rose to 80%."],
+["A fall from 60% to 45% is a drop of 15 percentage points.","percentage points · 百分点","The vacancy rate rose by two percentage points, from 4% to 6%."],
+["The proportion of households renting their homes fell from 40% to 30%. Is it accurate to call that a 10% drop?","先算百分点，再算相对降幅","It fell by 10 percentage points to 30%. Relative to the original 40%, that’s a 25% drop."]]}
 ]
