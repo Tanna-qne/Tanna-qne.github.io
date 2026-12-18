@@ -1,0 +1,1016 @@
+diff --git a/index.html b/index.html
+index 4fcd4f6..f78eb75 100644
+--- a/index.html
++++ b/index.html
+@@ -1,173 +1 @@
+-<!doctype html>
+-<html lang="en">
+-  <head>
+-    <meta charset="UTF-8" />
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-
+-    <title>ThinkCards - Free Anki Alternative with FSRS Spaced Repetition</title>
+-
+-    <meta
+-      name="description"
+-      content="ThinkCards is a modern, free alternative to Anki. Powered by FSRS for smarter spaced repetition. Decks, text cards, and reviews work offline after the first load. Use it in a modern browser with no install required."
+-    />
+-    <meta
+-      name="keywords"
+-      content="anki alternative, free anki alternative, anki replacement, flashcard app, spaced repetition, FSRS, FSRS algorithm, flashcards online, study app, memorization app, anki online, anki web, best flashcard app, open source flashcard, spaced repetition software, SRS, anki vs thinkcards, free flashcards, PWA flashcard, offline flashcards"
+-    />
+-    <meta name="author" content="ThinkCards" />
+-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+-    <meta name="theme-color" content="#3748CE" />
+-    <meta name="application-name" content="ThinkCards" />
+-    <meta name="apple-mobile-web-app-title" content="ThinkCards" />
+-    <meta name="apple-mobile-web-app-capable" content="yes" />
+-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+-    <meta name="mobile-web-app-capable" content="yes" />
+-
+-    <link rel="canonical" href="https://think-cards.com/" />
+-
+-    <link rel="alternate" hreflang="en" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="pt-BR" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="es" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="de" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="fr" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="it" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="ja" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="ko" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="ru" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="zh" href="https://think-cards.com/" />
+-    <link rel="alternate" hreflang="x-default" href="https://think-cards.com/" />
+-
+-    <meta property="og:type" content="website" />
+-    <meta property="og:url" content="https://think-cards.com/" />
+-    <meta property="og:title" content="ThinkCards - Free Anki Alternative with FSRS Spaced Repetition" />
+-    <meta
+-      property="og:description"
+-      content="Modern, free alternative to Anki. FSRS scheduling with offline support for decks, text cards, and reviews after the first load."
+-    />
+-    <meta property="og:image" content="https://think-cards.com/images/og-cover.png" />
+-    <meta property="og:image:width" content="1200" />
+-    <meta property="og:image:height" content="630" />
+-    <meta property="og:image:alt" content="ThinkCards - Smart flashcard app with FSRS spaced repetition" />
+-    <meta property="og:locale" content="en_US" />
+-    <meta property="og:locale:alternate" content="pt_BR" />
+-    <meta property="og:locale:alternate" content="es_ES" />
+-    <meta property="og:locale:alternate" content="de_DE" />
+-    <meta property="og:locale:alternate" content="fr_FR" />
+-    <meta property="og:locale:alternate" content="it_IT" />
+-    <meta property="og:locale:alternate" content="ja_JP" />
+-    <meta property="og:locale:alternate" content="ko_KR" />
+-    <meta property="og:locale:alternate" content="ru_RU" />
+-    <meta property="og:locale:alternate" content="zh_CN" />
+-    <meta property="og:site_name" content="ThinkCards" />
+-
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <meta name="twitter:title" content="ThinkCards - Free Anki Alternative with FSRS" />
+-    <meta
+-      name="twitter:description"
+-      content="Modern, free alternative to Anki. FSRS scheduling with offline support for decks, text cards, and reviews after the first load."
+-    />
+-    <meta name="twitter:image" content="https://think-cards.com/images/og-cover.png" />
+-    <meta name="twitter:image:alt" content="ThinkCards - Smart flashcard app with FSRS spaced repetition" />
+-
+-    <link rel="icon" type="image/x-icon" href="/icons/favicon.ico" />
+-    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180x180.png" />
+-    <link rel="apple-touch-icon" sizes="152x152" href="/images/apple-touch-icon-152x152.png" />
+-    <link rel="apple-touch-icon" href="/images/logo.png" />
+-
+-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-    <link
+-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+-      rel="stylesheet"
+-    />
+-
+-    <script type="application/ld+json">
+-      {
+-        "@context": "https://schema.org",
+-        "@type": "SoftwareApplication",
+-        "name": "ThinkCards",
+-        "url": "https://think-cards.com",
+-        "description": "A modern, free alternative to Anki. ThinkCards uses FSRS to schedule reviews and keeps decks, text cards, and study data available offline after the first load.",
+-        "applicationCategory": "EducationalApplication",
+-        "applicationSubCategory": "Flashcard & Spaced Repetition Software",
+-        "operatingSystem": "Web (modern browsers; PWA installation support varies by browser and platform)",
+-        "offers": {
+-          "@type": "Offer",
+-          "price": "0",
+-          "priceCurrency": "USD",
+-          "availability": "https://schema.org/InStock"
+-        },
+-        "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+-        "softwareVersion": "1.0",
+-        "author": {
+-          "@type": "Organization",
+-          "name": "ThinkCards",
+-          "url": "https://think-cards.com"
+-        },
+-        "featureList": [
+-          "FSRS spaced repetition algorithm, also available in current versions of Anki",
+-          "Offline access to decks, text cards, reviews, and study history after the first load",
+-          "Cloud sync when the app is open online",
+-          "Browser-based app with PWA installation in supported browsers",
+-          "Multi-language: English, Portuguese, Spanish, German, French, Italian, Japanese, Korean, Russian, Chinese",
+-          "Deck and subdeck organization",
+-          "Basic, cloze, and typing card types",
+-          "Study progress tracking with streaks and statistics",
+-          "Dark, light, and ocean themes",
+-          "Free and open source"
+-        ],
+-        "screenshot": "https://think-cards.com/images/og-cover.png",
+-        "inLanguage": ["en", "pt-BR", "es", "de", "fr", "it", "ja", "ko", "ru", "zh"],
+-        "installUrl": "https://think-cards.com",
+-        "downloadUrl": "https://think-cards.com",
+-        "isAccessibleForFree": true
+-      }
+-    </script>
+-
+-    <script type="application/ld+json">
+-      {
+-        "@context": "https://schema.org",
+-        "@type": "FAQPage",
+-        "mainEntity": [
+-          {
+-            "@type": "Question",
+-            "name": "Is ThinkCards a free alternative to Anki?",
+-            "acceptedAnswer": {
+-              "@type": "Answer",
+-              "text": "Yes. ThinkCards is completely free and uses FSRS, which is also available in current versions of Anki. ThinkCards works directly in a modern browser, with optional PWA installation where supported."
+-            }
+-          },
+-          {
+-            "@type": "Question",
+-            "name": "What is the FSRS algorithm?",
+-            "acceptedAnswer": {
+-              "@type": "Answer",
+-              "text": "FSRS (Free Spaced Repetition Scheduler) is a modern, open-source algorithm that adapts to your review history. It tracks card difficulty and stability to schedule future reviews. ThinkCards and current versions of Anki both support FSRS."
+-            }
+-          },
+-          {
+-            "@type": "Question",
+-            "name": "Can I use ThinkCards offline?",
+-            "acceptedAnswer": {
+-              "@type": "Answer",
+-              "text": "Yes. After the first load, decks, text cards, reviews, and study history are available offline. Media uploads, media playback, and account actions require a connection. Changes sync the next time the app is open online."
+-            }
+-          },
+-          {
+-            "@type": "Question",
+-            "name": "Does ThinkCards work on mobile?",
+-            "acceptedAnswer": {
+-              "@type": "Answer",
+-              "text": "Yes. ThinkCards works in modern mobile browsers. PWA installation is available where the browser and platform support it; on iOS, use Add to Home Screen."
+-            }
+-          }
+-        ]
+-      }
+-    </script>
+-  </head>
+-
+-  <body>
+-    <div id="root"></div>
+-    <script type="module" src="/src/main.tsx"></script>
+-  </body>
+-</html>
++<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f8f4"><link rel="apple-touch-icon" href="../icon180.png"><link rel="manifest" href="app.webmanifest"><title>又见 · 雅思口语</title></head><body><div id="root">准备卡片中…</div><script type="module" src="/src/local.tsx"></script></body></html>
+diff --git a/src/hooks/useStudySession.ts b/src/hooks/useStudySession.ts
+index 4e2144a..4f727bb 100644
+--- a/src/hooks/useStudySession.ts
++++ b/src/hooks/useStudySession.ts
+@@ -1,35 +1,35 @@
+-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+-import { useQueryClient } from "@tanstack/react-query";
+-import { fsrs, Rating, State } from "ts-fsrs";
+-import type { Grade, IPreview } from "ts-fsrs";
+-import { db } from "@/lib/db";
+-import type { ICard, ICardState, Rating as DBRating } from "@/lib/db";
+-import { useAuthStore } from "@/store";
+-import { syncAll } from "@/lib/sync";
+-import { getAllDescendantDeckIds } from "@/utils";
+-
++import { useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { useQueryClient } from "@tanstack/react-query";
++import { fsrs, Rating, State } from "ts-fsrs";
++import type { Grade, IPreview } from "ts-fsrs";
++import { db } from "@/lib/db";
++import type { ICard, ICardState, Rating as DBRating } from "@/lib/db";
++import { useAuthStore } from "@/localStore";
++import { syncAll } from "@/localStore";
++import { getAllDescendantDeckIds } from "@/utils";
++
+ export type EmptyReason = "no_cards" | "no_due" | null;
+ export type StudyMode = "scheduled" | "practice";
+-
+-type QueuedCard = {
+-  card: ICard;
+-  state: ICardState;
+-};
+-
+-type RatingPreview = {
+-  [key in 1 | 2 | 3 | 4]: string;
+-};
+-
+-function formatInterval(due: Date, now: Date): string {
+-  const diffMs = due.getTime() - now.getTime();
+-  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+-
+-  if (diffDays < 1) return "< 1 day";
+-  if (diffDays === 1) return "1 day";
+-
+-  return `${diffDays} days`;
+-}
+-
++
++type QueuedCard = {
++  card: ICard;
++  state: ICardState;
++};
++
++type RatingPreview = {
++  [key in 1 | 2 | 3 | 4]: string;
++};
++
++function formatInterval(due: Date, now: Date): string {
++  const diffMs = due.getTime() - now.getTime();
++  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
++
++  if (diffDays < 1) return Math.max(1,Math.round(diffMs/60000))+" 分钟";
++  if (diffDays === 1) return "1 天";
++
++  return `${diffDays} 天`;
++}
++
+ function stateOrder(state: number): number {
+   if (state === State.Learning || state === State.Relearning) return 0;
+   if (state === State.Review) return 1;
+@@ -42,38 +42,38 @@ function shuffle<T>(items: T[]): void {
+     [items[i], items[j]] = [items[j], items[i]];
+   }
+ }
+-
+-function interleaveDecks(
+-  buckets: Map<string, QueuedCard[]>,
+-  totalLimit: number,
+-): QueuedCard[] {
+-  const queues = [...buckets.values()].filter((b) => b.length > 0);
+-  const result: QueuedCard[] = [];
+-
+-  let i = 0;
+-
+-  while (result.length < totalLimit) {
+-    let advanced = false;
+-
+-    for (let qi = 0; qi < queues.length; qi++) {
+-      const idx = (i + qi) % queues.length;
+-      const queue = queues[idx];
+-
+-      if (queue.length > 0) {
+-        result.push(queue.shift()!);
+-        advanced = true;
+-
+-        if (result.length >= totalLimit) break;
+-      }
+-    }
+-
+-    if (!advanced) break;
+-    i = (i + 1) % queues.length;
+-  }
+-
+-  return result;
+-}
+-
++
++function interleaveDecks(
++  buckets: Map<string, QueuedCard[]>,
++  totalLimit: number,
++): QueuedCard[] {
++  const queues = [...buckets.values()].filter((b) => b.length > 0);
++  const result: QueuedCard[] = [];
++
++  let i = 0;
++
++  while (result.length < totalLimit) {
++    let advanced = false;
++
++    for (let qi = 0; qi < queues.length; qi++) {
++      const idx = (i + qi) % queues.length;
++      const queue = queues[idx];
++
++      if (queue.length > 0) {
++        result.push(queue.shift()!);
++        advanced = true;
++
++        if (result.length >= totalLimit) break;
++      }
++    }
++
++    if (!advanced) break;
++    i = (i + 1) % queues.length;
++  }
++
++  return result;
++}
++
+ export const useStudySession = (
+   deckId: string,
+   mode: StudyMode = "scheduled",
+@@ -83,65 +83,65 @@ export const useStudySession = (
+   const sessionSaved = useRef(false);
+   const answering = useRef(false);
+   const saveSessionRef = useRef<() => Promise<void>>(() => Promise.resolve());
+-
+-  const f = useMemo(() => fsrs(), []);
+-  const queryClient = useQueryClient();
+-  const userId = useAuthStore((s) => s.user?.id ?? null);
+-
+-  const [queue, setQueue] = useState<QueuedCard[]>([]);
+-  const [index, setIndex] = useState(0);
+-  const [answeredCount, setAnsweredCount] = useState(0);
+-  const [isLoaded, setIsLoaded] = useState(false);
+-  const [dailyGoal, setDailyGoal] = useState(0);
+-  const [emptyReason, setEmptyReason] = useState<EmptyReason>(null);
+-
+-  useEffect(() => {
+-    if (!deckId) return;
+-
+-    const today = new Date();
+-    today.setHours(23, 59, 59, 999);
+-
+-    async function load() {
+-      const deckIds = await getAllDescendantDeckIds(deckId);
+-
+-      const deckRecords = await db.decks
+-        .where("id")
+-        .anyOf(deckIds)
+-        .filter((d) => d.deleted_at === null)
+-        .toArray();
+-
+-      const deckLimitMap = new Map(
+-        deckRecords.map((d) => [d.id, d.daily_goal]),
+-      );
++
++  const f = useMemo(() => fsrs(), []);
++  const queryClient = useQueryClient();
++  const userId = useAuthStore((s) => s.user?.id ?? null);
++
++  const [queue, setQueue] = useState<QueuedCard[]>([]);
++  const [index, setIndex] = useState(0);
++  const [answeredCount, setAnsweredCount] = useState(0);
++  const [isLoaded, setIsLoaded] = useState(false);
++  const [dailyGoal, setDailyGoal] = useState(0);
++  const [emptyReason, setEmptyReason] = useState<EmptyReason>(null);
++
++  useEffect(() => {
++    if (!deckId) return;
++
++    const today = new Date();
++    
++
++    async function load() {
++      const deckIds = await getAllDescendantDeckIds(deckId);
++
++      const deckRecords = await db.decks
++        .where("id")
++        .anyOf(deckIds)
++        .filter((d) => d.deleted_at === null)
++        .toArray();
++
++      const deckLimitMap = new Map(
++        deckRecords.map((d) => [d.id, d.daily_goal]),
++      );
+       const rootLimit =
+         mode === "practice" ? Infinity : (deckLimitMap.get(deckId) ?? 9999);
+-
+-      const allCards = await db.cards
+-        .where("deck_id")
+-        .anyOf(deckIds)
+-        .filter((c) => c.deleted_at === null)
+-        .toArray();
+-
+-      const cardIds = allCards.map((c) => c.id);
+-
++
++      const allCards = await db.cards
++        .where("deck_id")
++        .anyOf(deckIds)
++        .filter((c) => c.deleted_at === null)
++        .toArray();
++
++      const cardIds = allCards.map((c) => c.id);
++
+       const states = await db.card_state
+         .where("card_id")
+         .anyOf(cardIds)
+         .filter((s) => mode === "practice" || new Date(s.due) <= today)
+         .toArray();
+-
+-      const cardMap = new Map(allCards.map((c) => [c.id, c]));
+-
+-      const buckets = new Map<string, QueuedCard[]>();
+-
+-      for (const did of deckIds) {
+-        buckets.set(did, []);
+-      }
+-
++
++      const cardMap = new Map(allCards.map((c) => [c.id, c]));
++
++      const buckets = new Map<string, QueuedCard[]>();
++
++      for (const did of deckIds) {
++        buckets.set(did, []);
++      }
++
+       for (const state of states) {
+-        const card = cardMap.get(state.card_id);
+-        if (!card) continue;
+-        buckets.get(card.deck_id)?.push({ card, state });
++        const card = cardMap.get(state.card_id);
++        if (!card) continue;
++        buckets.get(card.deck_id)?.push({ card, state });
+       }
+ 
+       for (const [did, bucket] of buckets) {
+@@ -151,60 +151,60 @@ export const useStudySession = (
+         }
+ 
+         bucket.sort(
+-          (a, b) => stateOrder(a.state.state) - stateOrder(b.state.state),
+-        );
+-
+-        const limit =
+-          did === deckId ? Infinity : (deckLimitMap.get(did) ?? 9999);
+-        if (bucket.length > limit) {
+-          bucket.splice(limit);
+-        }
+-      }
+-
+-      const queued = interleaveDecks(buckets, rootLimit);
+-
+-      setQueue(queued);
+-      setDailyGoal(deckLimitMap.get(deckId) ?? 0);
+-      if (allCards.length === 0) setEmptyReason("no_cards");
++          (a, b) => stateOrder(a.state.state) - stateOrder(b.state.state) || a.card.created_at.localeCompare(b.card.created_at),
++        );
++
++        const limit =
++          did === deckId ? Infinity : (deckLimitMap.get(did) ?? 9999);
++        if (bucket.length > limit) {
++          bucket.splice(limit);
++        }
++      }
++
++      const queued = interleaveDecks(buckets, rootLimit);
++
++      setQueue(queued);
++      setDailyGoal(deckLimitMap.get(deckId) ?? 0);
++      if (allCards.length === 0) setEmptyReason("no_cards");
+       else if (queued.length === 0 && mode === "scheduled") {
+         setEmptyReason("no_due");
+       }
+       setIsLoaded(true);
+-    }
+-
+-    load().catch(console.error);
++    }
++
++    load().catch(()=>window.dispatchEvent(new Event("storageerror")));
+   }, [deckId, mode]);
+-
+-  const currentItem = queue[index] ?? null;
+-
+-  const previewIntervals = useMemo((): RatingPreview | null => {
++
++  const currentItem = queue[index] ?? null;
++
++  const previewIntervals = useMemo((): RatingPreview | null => {
+     if (!currentItem || mode === "practice") return null;
+-
+-    const now = new Date();
+-
+-    const fsrsCard = {
+-      due: new Date(currentItem.state.due),
+-      stability: currentItem.state.stability,
+-      difficulty: currentItem.state.difficulty,
+-      elapsed_days: 0,
+-      scheduled_days: 0,
+-      reps: currentItem.state.reps,
+-      lapses: currentItem.state.lapses,
+-      learning_steps: currentItem.state.learning_steps ?? 0,
+-      state: currentItem.state.state as State,
+-      last_review: currentItem.state.last_review
+-        ? new Date(currentItem.state.last_review)
+-        : undefined,
+-    };
+-
+-    const scheduling: IPreview = f.repeat(fsrsCard, now);
+-
+-    return {
+-      1: formatInterval(scheduling[Rating.Again].card.due, now),
+-      2: formatInterval(scheduling[Rating.Hard].card.due, now),
+-      3: formatInterval(scheduling[Rating.Good].card.due, now),
+-      4: formatInterval(scheduling[Rating.Easy].card.due, now),
+-    };
++
++    const now = new Date();
++
++    const fsrsCard = {
++      due: new Date(currentItem.state.due),
++      stability: currentItem.state.stability,
++      difficulty: currentItem.state.difficulty,
++      elapsed_days: 0,
++      scheduled_days: 0,
++      reps: currentItem.state.reps,
++      lapses: currentItem.state.lapses,
++      learning_steps: currentItem.state.learning_steps ?? 0,
++      state: currentItem.state.state as State,
++      last_review: currentItem.state.last_review
++        ? new Date(currentItem.state.last_review)
++        : undefined,
++    };
++
++    const scheduling: IPreview = f.repeat(fsrsCard, now);
++
++    return {
++      1: formatInterval(scheduling[Rating.Again].card.due, now),
++      2: formatInterval(scheduling[Rating.Hard].card.due, now),
++      3: formatInterval(scheduling[Rating.Good].card.due, now),
++      4: formatInterval(scheduling[Rating.Easy].card.due, now),
++    };
+   }, [currentItem, f, mode]);
+ 
+   const answerCard = useCallback(
+@@ -292,8 +292,8 @@ export const useStudySession = (
+     },
+     [currentItem, f, mode, userId],
+   );
+-
+-  const saveSession = useCallback(async () => {
++
++  const saveSession = useCallback(async () => {
+     if (sessionSaved.current || answeredCount === 0 || !userId) {
+       return;
+     }
+@@ -307,47 +307,47 @@ export const useStudySession = (
+     }
+ 
+     const now = new Date();
+-
+-    await db.session_log.add({
+-      id: crypto.randomUUID(),
+-      deck_id: deckId,
+-      user_id: userId,
+-      started_at: startedAt.current.toISOString(),
+-      ended_at: now.toISOString(),
+-      cards_reviewed: answeredCount,
+-      time_elapsed_ms: now.getTime() - startedAt.current.getTime(),
+-      pending_sync: 1,
+-    });
+-
+-    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+-    queryClient.invalidateQueries({ queryKey: ["statistics"] });
+-
+-    const uid = useAuthStore.getState().user?.id;
+-    if (uid) syncAll(uid).catch(console.error);
++
++    await db.session_log.add({
++      id: crypto.randomUUID(),
++      deck_id: deckId,
++      user_id: userId,
++      started_at: startedAt.current.toISOString(),
++      ended_at: now.toISOString(),
++      cards_reviewed: answeredCount,
++      time_elapsed_ms: now.getTime() - startedAt.current.getTime(),
++      pending_sync: 1,
++    });
++
++    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
++    queryClient.invalidateQueries({ queryKey: ["statistics"] });
++
++    const uid = useAuthStore.getState().user?.id;
++    if (uid) syncAll(uid).catch(console.error);
+   }, [deckId, answeredCount, mode, queryClient, userId]);
+-
+-  saveSessionRef.current = saveSession;
+-
+-  useEffect(() => {
+-    return () => {
+-      saveSessionRef.current().catch(console.error);
+-    };
+-  }, []);
+-
+-  const isDone = isLoaded && index >= queue.length;
+-
+-  return {
+-    currentCard: currentItem?.card ?? null,
+-    currentState: currentItem?.state ?? null,
+-    remainingCount: Math.max(0, queue.length - index),
+-    answeredCount,
+-    isDone,
+-    emptyReason,
+-    isLoaded,
+-    previewIntervals,
+-    dailyGoal,
+-    startedAt: startedAt.current,
+-    answerCard,
++
++  saveSessionRef.current = saveSession;
++
++  useEffect(() => {
++    return () => {
++      saveSessionRef.current().catch(console.error);
++    };
++  }, []);
++
++  const isDone = isLoaded && index >= queue.length;
++
++  return {
++    currentCard: currentItem?.card ?? null,
++    currentState: currentItem?.state ?? null,
++    remainingCount: Math.max(0, queue.length - index),
++    answeredCount,
++    isDone,
++    emptyReason,
++    isLoaded,
++    previewIntervals,
++    dailyGoal,
++    startedAt: startedAt.current,
++    answerCard,
+     saveSession,
+     mode,
+   };
+diff --git a/src/lib/db.ts b/src/lib/db.ts
+index 961fe76..c1bfedf 100644
+--- a/src/lib/db.ts
++++ b/src/lib/db.ts
+@@ -95,7 +95,7 @@ class ThinkCardsDB extends Dexie {
+   profile_cache!: EntityTable<IProfileCache, "id">;
+ 
+   constructor() {
+-    super("ThinkCardsDB");
++    super("AgainIELTSThinkCards");
+     this.version(1).stores({
+       decks: "id, user_id, parent_id, pending_sync, deleted_at",
+       cards: "id, deck_id, type, pending_sync, deleted_at",
+diff --git a/src/local.css b/src/local.css
+new file mode 100644
+index 0000000..28ab91f
+--- /dev/null
++++ b/src/local.css
+@@ -0,0 +1,23 @@
++body,#root{min-height:100svh;background:#f4f8f4;color:#193d32}
++#root{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
++#root *{--color-primary:#247453;--color-primary-soft:#dcefe6;--color-primary-text:#165c41;--color-border:#dbe6df;--color-surface:#fff;--color-foreground:#163c31;--color-muted:#62776c}
++header,footer{text-align:center;padding:18px;font-size:14px;color:#49685b}
++header{position:relative;font-weight:600}
++header a{position:absolute;left:20px}
++footer{font-size:12px}
++header a,.rest a{color:#17674b}
++.rest{margin:auto;text-align:center;line-height:2.5}
++.rest h2{font-size:22px;font-weight:600}
++.rest a{display:block;text-decoration:underline}
++#root .prose strong{font-size:clamp(21px,6vw,28px);line-height:1.4;color:#193d32}
++#root .prose p{font-size:18px;line-height:1.55;margin-top:18px}
++#root .prose{padding:16px 24px}
++#root .grid>div{border-radius:20px}
++#root .grid{cursor:pointer}
++#root button{touch-action:manipulation}
++@media(prefers-reduced-motion:reduce){*{transition:none!important}}
++
++#root .prose strong{font-size:clamp(19px,5.8vw,25px)}
++#root .prose p{font-size:16px;line-height:1.55}
++#root .grid>div{height:clamp(310px,46svh,455px)}
++#root .prose{padding:12px 18px}
+diff --git a/src/local.tsx b/src/local.tsx
+new file mode 100644
+index 0000000..69f7667
+--- /dev/null
++++ b/src/local.tsx
+@@ -0,0 +1,35 @@
++import "@stellar-ui-kit/web/dist/styles.css"
++import "./index.css"
++import "./local.css"
++import {createRoot} from "react-dom/client"
++import {QueryClient,QueryClientProvider} from "@tanstack/react-query"
++import {ThemeProvider} from "@stellar-ui-kit/web"
++import i18next from "i18next"
++import {initReactI18next} from "react-i18next"
++import zh from "@/locales/zh/translation.json"
++import {db} from "@/lib/db"
++import {StudyPage} from "@/pages/study"
++import {bulkAddCards} from "@/pages/generate-cards/bulk-add"
++const deckId="speaking-tradeoff-01"
++const words=[
++["The savings were offset by higher rents.","省下的钱被更高的房租抵消了。","offset 强调一个好处被另一项成本抵消。顺手说一句，远程办公省下的通勤费被电费抵消了。"],
++["Lower rents come at the expense of convenience.","房租便宜了，代价是生活没那么方便。","at the expense of 强调牺牲了什么。想一想，换成 cheaper housing，后半句你会接什么？"],
++["I’d be hard-pressed to justify the extra cost.","我很难说服自己这笔额外开销值得。","be hard-pressed to do 表示很难做到。这里可能付得起，只是觉得不值。"],
++["The time I’d save would outweigh the extra cost.","省下的时间带来的好处会超过额外开销。","outweigh 表示一边分量更重。和第一张的 offset 相比，这里明确说了哪一边更划算。"],
++["Would you pay more to live closer to work?","试着给一个有条件的回答。","It depends on how much time I’d save. For an extra hour a day, I’d say yes. For ten minutes, I’d be hard-pressed to justify the higher rent."]]
++const root=createRoot(document.getElementById("root")!)
++const fail=()=>root.render(<section className="rest"><h2>没能读写本机记录</h2><p>请允许网站存储数据后重试。</p><a href="./">重试</a></section>)
++window.addEventListener("storageerror",fail)
++async function run(){
++await i18next.use(initReactI18next).init({lng:"zh",resources:{zh:{translation:{...zh,studyBackToDashboard:"回到又见",studyFrontLabel:"换种说法，保留原意",studyBackLabel:"对照思路",studyRatingAgain:"忘了",studyRatingHard:"有点难",studyRatingGood:"记得",studyRatingEasy:"很熟",studySessionComplete:"这轮练完了",studyDailyGoalReached:"试着用自己的话，说说通勤时间值多少钱。"}}},interpolation:{escapeValue:false}})
++await db.transaction("rw",db.decks,db.cards,db.card_state,async()=>{
++ if(await db.decks.get(deckId))return
++ const now=new Date().toISOString()
++ await db.decks.add({id:deckId,user_id:"device",name:"房租与通勤",parent_id:null,daily_goal:5,language:"en-US",created_at:now,updated_at:now,pending_sync:0,deleted_at:null})
++ await bulkAddCards(deckId,words.map(([front,meaning,example])=>({type:"basic",front:"<strong>"+front+"</strong>",back:"<strong>"+meaning+"</strong><p>"+example+"</p>"})))
++})
++root.render(<QueryClientProvider client={new QueryClient()}><ThemeProvider variant="light"><header><a href="../">‹ 又见</a>雅思口语 · 房租与通勤</header><StudyPage deckId={deckId} mode={location.search==="?practice"?"practice":"scheduled"}/><footer>进度仅存本机　·　<a href="https://github.com/vs-front-end/think-cards">Think Cards</a> 本地版</footer></ThemeProvider></QueryClientProvider>)
++}
++run().catch(e=>{console.error(e);fail()})
++
++if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{})
+diff --git a/src/localStore.ts b/src/localStore.ts
+new file mode 100644
+index 0000000..50c91b1
+--- /dev/null
++++ b/src/localStore.ts
+@@ -0,0 +1,5 @@
++const local = {user:{id:"device"}}
++export const useAuthStore = Object.assign((pick:any)=>pick(local),{getState:()=>local})
++export async function requestSync(){}
++export const syncAll=requestSync
++export const useNavigate=()=>()=>location.assign("../")
+diff --git a/src/pages/generate-cards/bulk-add.ts b/src/pages/generate-cards/bulk-add.ts
+index b4bf69a..db64b1b 100644
+--- a/src/pages/generate-cards/bulk-add.ts
++++ b/src/pages/generate-cards/bulk-add.ts
+@@ -1,7 +1,7 @@
+ import { createEmptyCard } from "ts-fsrs";
+ 
+ import { db } from "@/lib/db";
+-import { requestSync } from "@/lib/sync";
++import { requestSync } from "@/localStore";
+ import type { CardType, ICard, ICardState } from "@/lib/db";
+ 
+ export type NewCardInput = { type: CardType; front: string; back: string };
+@@ -13,7 +13,7 @@ export const bulkAddCards = async (
+   const now = new Date().toISOString();
+ 
+   await db.transaction("rw", db.cards, db.card_state, async () => {
+-    for (const card of cards) {
++    for (const [order,card] of cards.entries()) {
+       const cardId = crypto.randomUUID();
+       const fsrsCard = createEmptyCard(new Date(now));
+ 
+@@ -23,7 +23,7 @@ export const bulkAddCards = async (
+         type: card.type,
+         front: card.front,
+         back: card.back,
+-        created_at: now,
++        created_at: new Date(Date.parse(now)+order).toISOString(),
+         updated_at: now,
+         pending_sync: 1,
+         deleted_at: null,
+diff --git a/src/pages/study/components/card-face/index.tsx b/src/pages/study/components/card-face/index.tsx
+index 93666f0..9b2a678 100644
+--- a/src/pages/study/components/card-face/index.tsx
++++ b/src/pages/study/components/card-face/index.tsx
+@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
+ import { Text } from "@stellar-ui-kit/web";
+ import { cn } from "@stellar-ui-kit/shared";
+ import { Volume2 } from "lucide-react";
+-import { useSpeech } from "@/hooks";
++import { useSpeech } from "@/hooks/useSpeech";
+ 
+ type CardFaceProps = {
+   label: string;
+@@ -62,7 +62,7 @@ export const CardFace = memo(
+           {showSpeak && (
+             <button
+               type="button"
+-              onClick={() => toggle(html, lang ?? undefined)}
++              style={{padding:10,margin:-8}} onClick={() => toggle(html, lang ?? undefined)}
+               aria-label={isSpeaking ? t("studyStop") : t("studySpeak")}
+               className={cn(
+                 "flex shrink-0 items-center justify-center gap-1 transition-colors pb-0.5",
+@@ -71,7 +71,7 @@ export const CardFace = memo(
+                   : "text-muted hover:text-foreground",
+               )}
+             >
+-              <Volume2 className="size-3.5" />
++              <Volume2 className="size-5" />
+               <span className="hidden pt-0.5 text-[10px] font-semibold opacity-50 md:inline">
+                 [ R ]
+               </span>
+diff --git a/src/pages/study/components/completion-screen/index.tsx b/src/pages/study/components/completion-screen/index.tsx
+index 563a060..7cb1c37 100644
+--- a/src/pages/study/components/completion-screen/index.tsx
++++ b/src/pages/study/components/completion-screen/index.tsx
+@@ -3,7 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
+ import { Button, Card, Text } from "@stellar-ui-kit/web";
+ import { CheckCircle2, Flame } from "lucide-react";
+ import { db } from "@/lib/db";
+-import { useAuthStore } from "@/store";
++import { useAuthStore } from "@/localStore";
+ import { computeStreak, formatTime } from "@/utils";
+ import type { StudyMode } from "@/hooks/useStudySession";
+ 
+@@ -25,12 +25,11 @@ export const CompletionScreen = ({
+   const { t } = useTranslation();
+   const userId = useAuthStore((s) => s.user?.id ?? "");
+   const isPractice = mode === "practice";
+-  const goalMet = !isPractice && answeredCount >= dailyGoal;
+-
+-  const streak = useLiveQuery(async () => {
+-    const revlogs = await db.revlog.where("user_id").equals(userId).toArray();
+-    return computeStreak(revlogs.map((r) => r.reviewed_at));
+-  }, [userId]);
++  const reminder = useLiveQuery(async () => {
++    const log = (await db.revlog.orderBy("reviewed_at").reverse().limit(answeredCount).toArray()).find(r=>r.rating<=2)
++    if(!log) return ""
++    return (await db.cards.get(log.card_id))?.front.replace(/<[^>]+>/g,"") ?? ""
++  }, [answeredCount])
+ 
+   return (
+     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12">
+@@ -42,22 +41,8 @@ export const CompletionScreen = ({
+             {t(isPractice ? "studyPracticeComplete" : "studySessionComplete")}
+           </Text>
+ 
+-          {goalMet && (
+-            <Text as="p" className="text-sm text-success">
+-              {t("studyDailyGoalReached")}
+-            </Text>
+-          )}
++          <p className="text-sm text-success">{reminder ? "下次可以再练练 " + reminder : "再试一句：如果每天只省 15 分钟，你会改变主意吗？"}</p>
+         </div>
+-
+-        {!isPractice && !!streak && streak > 0 && (
+-          <div className="flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-warning">
+-            <Flame className="size-4" />
+-            <Text as="span" className="text-sm font-medium text-warning">
+-              {t("studyStreakDays", { count: streak })}
+-            </Text>
+-          </div>
+-        )}
+-
+         <div className="flex w-full justify-around gap-4 border-t border-border pt-4">
+           <div className="flex flex-col items-center gap-0.5">
+             <Text as="span" className="text-2xl font-bold tabular-nums">
+@@ -80,6 +65,7 @@ export const CompletionScreen = ({
+           </div>
+         </div>
+ 
++        <a href="?practice" className="text-primary">再练一遍</a>
+         <Button type="button" className="w-full" onClick={onBack}>
+           {t("studyBackToDashboard")}
+         </Button>
+diff --git a/src/pages/study/components/empty-deck/index.tsx b/src/pages/study/components/empty-deck/index.tsx
+index 724b02d..5ea2d04 100644
+--- a/src/pages/study/components/empty-deck/index.tsx
++++ b/src/pages/study/components/empty-deck/index.tsx
+@@ -1,5 +1,5 @@
+ import { useTranslation } from "react-i18next";
+-import { useNavigate } from "@tanstack/react-router";
++import { useNavigate } from "@/localStore";
+ import { Button, Text } from "@stellar-ui-kit/web";
+ import { PartyPopper } from "lucide-react";
+ 
+diff --git a/src/pages/study/components/rating-buttons/index.tsx b/src/pages/study/components/rating-buttons/index.tsx
+index 6e4c4ed..1cf9772 100644
+--- a/src/pages/study/components/rating-buttons/index.tsx
++++ b/src/pages/study/components/rating-buttons/index.tsx
+@@ -44,10 +44,10 @@ export const RatingButtons = ({
+               COLOR_MAP[bgColor],
+             )}
+           >
+-            <span className="text-[10px] font-semibold opacity-50">
++            <span className="hidden">
+               [ {rating} ]
+             </span>
+-            <span className="mt-0.5 text-xs font-medium leading-tight md:text-sm">
++            <span className="mt-0.5 text-base font-medium leading-tight md:text-sm">
+               {t(labelKey)}
+             </span>
+             <span className="text-[10px] font-medium opacity-60">
+diff --git a/src/pages/study/index.tsx b/src/pages/study/index.tsx
+index 3ab005c..3ef7c8f 100644
+--- a/src/pages/study/index.tsx
++++ b/src/pages/study/index.tsx
+@@ -2,17 +2,17 @@ import DOMPurify from "dompurify";
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import type { MouseEvent } from "react";
+ import { useTranslation } from "react-i18next";
+-import { useNavigate } from "@tanstack/react-router";
++import { useNavigate } from "@/localStore";
+ import { Button, InputText, Text } from "@stellar-ui-kit/web";
+ import { cn } from "@stellar-ui-kit/shared";
+ import { Pause, Play } from "lucide-react";
+ import { toast } from "sonner";
+ import { useLiveQuery } from "dexie-react-hooks";
+-import { Loader, requestSharePrompt } from "@/components";
++const Loader=()=> <div>准备卡片中…</div>;
+ import { db } from "@/lib/db";
+-import { useStudySession } from "@/hooks";
++import { useStudySession } from "@/hooks/useStudySession";
+ import type { StudyMode } from "@/hooks/useStudySession";
+-import { requestOnboardingSurvey } from "@/pages/dashboard/components";
++
+ 
+ import {
+   formatTime,
+@@ -97,7 +97,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+ 
+   const handleAnswer = useCallback(
+     async (rating: 1 | 2 | 3 | 4) => {
+-      await answerCard(rating);
++      try { await answerCard(rating) } catch { window.dispatchEvent(new Event("storageerror")) }
+     },
+     [answerCard],
+   );
+@@ -105,8 +105,8 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+   const handleFinish = useCallback(() => {
+     saveSession().catch(console.error);
+     if (mode === "scheduled" && answeredCount > 0) {
+-      requestOnboardingSurvey();
+-      requestSharePrompt();
++      
++      
+     }
+     navigate({ to: "/dashboard" });
+   }, [saveSession, answeredCount, mode, navigate]);
+@@ -188,8 +188,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+     const message =
+       emptyReason === "no_cards" ? t("deckNoCards") : t("deckNoCardsDue");
+ 
+-    toast.info(message);
+-    navigate({ to: "/decks" });
++    
+   }, [isLoaded, emptyReason]);
+ 
+   const { sanitizedFront, sanitizedBack, frontAudio, backAudio } =
+@@ -226,7 +225,8 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+       };
+     }, [currentCard]);
+ 
+-  if (!isLoaded || emptyReason) {
++  if(emptyReason) return <section className="rest"><h2>今天的卡片都练过了</h2><p>休息一下吧，到时间再回来复习。</p><a href="?practice">再练一遍</a></section>
++  if (!isLoaded) {
+     return <Loader />;
+   }
+ 
+@@ -267,11 +267,11 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+   const canFlip = !isTyping && revealed;
+ 
+   const handleCardClick = (e: MouseEvent<HTMLDivElement>) => {
+-    if (!canFlip) return;
++    
+     if (e.target instanceof Element && e.target.closest("a, button, audio")) {
+       return;
+     }
+-    setFlipped((f) => !f);
++    if (!revealed) handleReveal(); else setFlipped((f) => !f);
+   };
+ 
+   const frontLabel = cardTypeLabel ?? t("studyFrontLabel");
+@@ -326,7 +326,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+             )}
+           >
+             <CardFace
+-              label={frontLabel}
++              label={currentCard.front.includes("closer to work?") ? "试着用英语回答" : frontLabel}
+               progress={progress}
+               html={sanitizedFront}
+               lang={deckLanguage}
+diff --git a/static/app.webmanifest b/static/app.webmanifest
+new file mode 100644
+index 0000000..1378c2d
+--- /dev/null
++++ b/static/app.webmanifest
+@@ -0,0 +1 @@
++{"name":"又见 · 雅思口语","short_name":"又见背词","start_url":"./","scope":"./","display":"standalone","theme_color":"#f4f8f4","background_color":"#f4f8f4","icons":[{"src":"../icon192.png","sizes":"192x192","type":"image/png"},{"src":"../icon512.png","sizes":"512x512","type":"image/png"}]}
+diff --git a/static/sw.js b/static/sw.js
+new file mode 100644
+index 0000000..1a1ba40
+--- /dev/null
++++ b/static/sw.js
+@@ -0,0 +1,12 @@
++const cacheName="again-think-ielts-v1"
++const home=self.registration.scope
++self.addEventListener("install",event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(["./","./study.css","./study.js","./app.webmanifest"]))))
++self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()))
++self.addEventListener("fetch",event=>{
++ const req=event.request
++ if(req.method!=="GET"||!req.url.startsWith(home))return
++ event.respondWith(fetch(req).catch(async()=>{
++ const c=await caches.open(cacheName)
++ return (await c.match(req.mode==="navigate"?home:req))||Response.error()
++ }))
++})
+diff --git a/vite.local.ts b/vite.local.ts
+new file mode 100644
+index 0000000..d552503
+--- /dev/null
++++ b/vite.local.ts
+@@ -0,0 +1,4 @@
++import { defineConfig } from "vite"
++import react from "@vitejs/plugin-react"
++import path from "node:path"
++export default defineConfig({base:"./",publicDir:"static",resolve:{alias:{"@":path.resolve("src")}},plugins:[react()],build:{assetsInlineLimit:100000,rollupOptions:{output:{entryFileNames:"study.js",assetFileNames:"study.[ext]"}}}})

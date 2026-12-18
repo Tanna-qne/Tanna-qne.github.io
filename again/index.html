@@ -77,6 +77,7 @@ function go(v='home',n=0){
  if(last&&last[1]!='完成')html+='<p class="note">'+esc(last[2])+'</p>'
  html+=btn('我卡住了',"go('stuck')",'solid')+'<div class="row">'+btn('记进展',"go('note',4)")+btn(rest.length>1?'完成这一步':'完成目标',"go('note',5)")+'</div>'
  }else html+=btn('新建目标',"go('new')",'solid')
+ if(/雅思|ielts/i.test(p.title))html+=btn('雅思口语 · 练 5 张卡',"location.href='./cards/'",'line')
  }else if(v=='stuck'){
  html='<h1>卡在哪里？</h1>'+['看不懂','怕做错','没力气','说不清'].map((x,i)=>btn(x,"go('note',"+i+")",'line')).join('')
  }else if(v=='note'){
@@ -87,7 +88,7 @@ function go(v='home',n=0){
  }else if(v=='more'){
  let options=s.projects.map((q,i)=>q.sample?'':'<option value="'+i+'" '+(s.current==i?'selected':'')+'>'+esc(q.title)+'</option>').join('')
  if(real)html+=(s.projects.filter(q=>!q.sample).length>1?'<select aria-label="切换目标" onchange="s.current=+this.value;save();go()">'+options+'</select>':'')+btn('回顾',"go('history')",'line')+(rest.length?btn('调整目标',"go('edit')",'line'):'')
- html+=btn('Quizlet',"go('quiz')",'line')+btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
+ html+=btn('雅思口语 · 练 5 张卡',"location.href='./cards/'",'line')+btn('Quizlet',"go('quiz')",'line')+btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
  }else if(v=='history'){
  let start=shift(-((now().getDay()+6)%7)),all=p.history.slice().reverse(),list=a=>a.map(x=>'<small>'+x[0]+' · '+x[1]+'</small><p>'+esc(x[2])+'</p>').join('')
  html='<h1>这周</h1>'+(list(all.filter(x=>x[0]>=start))||'还没有记录。')+(all.some(x=>x[0]<start)?'<details><summary>以前</summary>'+list(all.filter(x=>x[0]<start))+'</details>':'')
