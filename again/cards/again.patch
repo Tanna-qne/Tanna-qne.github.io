@@ -1,3 +1,12 @@
+diff --git a/build-local.sh b/build-local.sh
+new file mode 100644
+index 0000000..62d37d8
+--- /dev/null
++++ b/build-local.sh
+@@ -0,0 +1,3 @@
++set -e
++npx vite build --config vite.local.ts
++sed -i 's/study.js"/study.js?v=2"/;s/study.css"/study.css?v=2"/' dist/index.html
 diff --git a/index.html b/index.html
 index 4fcd4f6..f78eb75 100644
 --- a/index.html
@@ -177,6 +186,37 @@ index 4fcd4f6..f78eb75 100644
 -  </body>
 -</html>
 +<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f8f4"><link rel="apple-touch-icon" href="../icon180.png"><link rel="manifest" href="app.webmanifest"><title>又见 · 雅思口语</title></head><body><div id="root">准备卡片中…</div><script type="module" src="/src/local.tsx"></script></body></html>
+diff --git a/src/groups.ts b/src/groups.ts
+new file mode 100644
+index 0000000..5b8355c
+--- /dev/null
++++ b/src/groups.ts
+@@ -0,0 +1,25 @@
++export const decks=[
++ {id:"speaking-tradeoff-01",name:"房租与通勤",cards:[
++ ["The savings were offset by higher rents.","offset · 抵消","Higher bills offset the savings."],
++ ["Lower rents come at the expense of convenience.","at the expense of · 以牺牲…为代价","Speed came at the expense of quality."],
++ ["I’d be hard-pressed to justify the extra cost.","be hard-pressed to · 很难做到","I’d be hard-pressed to find a cheaper flat."],
++ ["The time I’d save would outweigh the extra cost.","outweigh · 重要性超过","The benefits outweigh the risks."],
++ ["Would you pay more to live closer to work?","有条件地回答","Only if it saved me an hour a day. Otherwise, I couldn’t justify the extra rent."]]},
++ {id:"speaking-work-02",name:"实习与成长",cards:[
++ ["I had to get up to speed on the new software.","get up to speed · 尽快熟悉情况","It took me a week to get up to speed."],
++ ["I was thrown in at the deep end on day one.","be thrown in at the deep end · 一上来就得挑大梁","They threw me in at the deep end with a client meeting."],
++ ["I picked up a few tricks by shadowing a colleague.","shadow someone · 跟岗学习","I shadowed a senior engineer for a week."],
++ ["I can now hold my own in technical discussions.","hold my own · 能应付，不落下风","I can hold my own in a debate."],
++ ["What helped you settle into your first job?","先说做法，再说效果","I shadowed a colleague for a week. That helped me get up to speed without feeling overwhelmed."]]},
++ {id:"speaking-cities-03",name:"城市与出行",cards:[
++ ["Public transport hasn’t kept pace with population growth.","keep pace with · 跟上…的速度","Wages haven’t kept pace with rents."],
++ ["A new rail line could ease congestion.","ease congestion · 缓解拥堵","Staggered working hours could ease congestion."],
++ ["Frequent delays put people off taking the bus.","put someone off doing · 让人打消念头","The traffic puts me off cycling to work."],
++ ["I’d switch to public transport if it were more reliable.","switch to · 改用","I switched to cycling when fares went up."],
++ ["How could your city persuade people to drive less?","点出障碍，再给办法","Long waits put people off taking the bus. More frequent services would make it easier to switch."]]}
++]
++const params=new URLSearchParams(location.search)
++export const group=decks.find(d=>d.id===params.get("deck"))??decks[0]
++export const practice=params.has("practice")
++export const againLink="?deck="+group.id+"&practice"
++export const next=decks[decks.indexOf(group)+1]
 diff --git a/src/hooks/useStudySession.ts b/src/hooks/useStudySession.ts
 index 4e2144a..4f727bb 100644
 --- a/src/hooks/useStudySession.ts
@@ -658,10 +698,10 @@ index 961fe76..c1bfedf 100644
        cards: "id, deck_id, type, pending_sync, deleted_at",
 diff --git a/src/local.css b/src/local.css
 new file mode 100644
-index 0000000..28ab91f
+index 0000000..4fcf2ee
 --- /dev/null
 +++ b/src/local.css
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,24 @@
 +body,#root{min-height:100svh;background:#f4f8f4;color:#193d32}
 +#root{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 +#root *{--color-primary:#247453;--color-primary-soft:#dcefe6;--color-primary-text:#165c41;--color-border:#dbe6df;--color-surface:#fff;--color-foreground:#163c31;--color-muted:#62776c}
@@ -685,12 +725,13 @@ index 0000000..28ab91f
 +#root .prose p{font-size:16px;line-height:1.55}
 +#root .grid>div{height:clamp(310px,46svh,455px)}
 +#root .prose{padding:12px 18px}
++header select{appearance:auto;background:transparent;font-size:16px;color:#17674b;padding:4px}header a{line-height:32px}.rest a{padding:5px}#root .prose p{font-size:18px}
 diff --git a/src/local.tsx b/src/local.tsx
 new file mode 100644
-index 0000000..69f7667
+index 0000000..f5cda90
 --- /dev/null
 +++ b/src/local.tsx
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,41 @@
 +import "@stellar-ui-kit/web/dist/styles.css"
 +import "./index.css"
 +import "./local.css"
@@ -703,25 +744,31 @@ index 0000000..69f7667
 +import {db} from "@/lib/db"
 +import {StudyPage} from "@/pages/study"
 +import {bulkAddCards} from "@/pages/generate-cards/bulk-add"
-+const deckId="speaking-tradeoff-01"
-+const words=[
-+["The savings were offset by higher rents.","省下的钱被更高的房租抵消了。","offset 强调一个好处被另一项成本抵消。顺手说一句，远程办公省下的通勤费被电费抵消了。"],
-+["Lower rents come at the expense of convenience.","房租便宜了，代价是生活没那么方便。","at the expense of 强调牺牲了什么。想一想，换成 cheaper housing，后半句你会接什么？"],
-+["I’d be hard-pressed to justify the extra cost.","我很难说服自己这笔额外开销值得。","be hard-pressed to do 表示很难做到。这里可能付得起，只是觉得不值。"],
-+["The time I’d save would outweigh the extra cost.","省下的时间带来的好处会超过额外开销。","outweigh 表示一边分量更重。和第一张的 offset 相比，这里明确说了哪一边更划算。"],
-+["Would you pay more to live closer to work?","试着给一个有条件的回答。","It depends on how much time I’d save. For an extra hour a day, I’d say yes. For ten minutes, I’d be hard-pressed to justify the higher rent."]]
++import {decks,group,practice} from "./groups"
++const deckId=group.id
 +const root=createRoot(document.getElementById("root")!)
 +const fail=()=>root.render(<section className="rest"><h2>没能读写本机记录</h2><p>请允许网站存储数据后重试。</p><a href="./">重试</a></section>)
 +window.addEventListener("storageerror",fail)
 +async function run(){
-+await i18next.use(initReactI18next).init({lng:"zh",resources:{zh:{translation:{...zh,studyBackToDashboard:"回到又见",studyFrontLabel:"换种说法，保留原意",studyBackLabel:"对照思路",studyRatingAgain:"忘了",studyRatingHard:"有点难",studyRatingGood:"记得",studyRatingEasy:"很熟",studySessionComplete:"这轮练完了",studyDailyGoalReached:"试着用自己的话，说说通勤时间值多少钱。"}}},interpolation:{escapeValue:false}})
++await i18next.use(initReactI18next).init({lng:"zh",resources:{zh:{translation:{...zh,studyBackToDashboard:"回到又见",studyFrontLabel:"释义",studyBackLabel:"例句",studyRatingAgain:"忘了",studyRatingHard:"有点难",studyRatingGood:"记得",studyRatingEasy:"很熟",studySessionComplete:"这轮练完了",studyDailyGoalReached:"试着用自己的话，说说通勤时间值多少钱。"}}},interpolation:{escapeValue:false}})
 +await db.transaction("rw",db.decks,db.cards,db.card_state,async()=>{
-+ if(await db.decks.get(deckId))return
++ const cards=group.cards.map(([front,meaning,example])=>({type:"basic" as const,front:"<strong>"+front+"</strong>",back:"<strong>"+meaning+"</strong><p>"+example+"</p>"}))
++ if(await db.decks.get(deckId)){
++   const saved=await db.cards.where("deck_id").equals(deckId).toArray()
++   for(const row of saved){
++     const patch=cards.find(c=>c.front===row.front)
++     if(patch && patch.back!==row.back)await db.cards.update(row.id,{back:patch.back})
++   }
++   return
++ }
 + const now=new Date().toISOString()
-+ await db.decks.add({id:deckId,user_id:"device",name:"房租与通勤",parent_id:null,daily_goal:5,language:"en-US",created_at:now,updated_at:now,pending_sync:0,deleted_at:null})
-+ await bulkAddCards(deckId,words.map(([front,meaning,example])=>({type:"basic",front:"<strong>"+front+"</strong>",back:"<strong>"+meaning+"</strong><p>"+example+"</p>"})))
++ await db.decks.add({id:deckId,user_id:"device",name:group.name,parent_id:null,daily_goal:5,language:"en-US",created_at:now,updated_at:now,pending_sync:0,deleted_at:null})
++ await bulkAddCards(deckId,cards)
 +})
-+root.render(<QueryClientProvider client={new QueryClient()}><ThemeProvider variant="light"><header><a href="../">‹ 又见</a>雅思口语 · 房租与通勤</header><StudyPage deckId={deckId} mode={location.search==="?practice"?"practice":"scheduled"}/><footer>进度仅存本机　·　<a href="https://github.com/vs-front-end/think-cards">Think Cards</a> 本地版</footer></ThemeProvider></QueryClientProvider>)
++root.render(<QueryClientProvider client={new QueryClient()}><ThemeProvider variant="light">
++<header><a href="../">‹ 又见</a><select aria-label="切换话题" value={deckId} onChange={e=>location.assign("?deck="+e.target.value)}>{decks.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></header>
++<StudyPage deckId={deckId} mode={practice?"practice":"scheduled"}/>
++<footer><a href="https://github.com/vs-front-end/think-cards">Think Cards</a> · 仅存本机</footer></ThemeProvider></QueryClientProvider>)
 +}
 +run().catch(e=>{console.error(e);fail()})
 +
@@ -800,10 +847,13 @@ index 93666f0..9b2a678 100644
                  [ R ]
                </span>
 diff --git a/src/pages/study/components/completion-screen/index.tsx b/src/pages/study/components/completion-screen/index.tsx
-index 563a060..7cb1c37 100644
+index 563a060..cfec23f 100644
 --- a/src/pages/study/components/completion-screen/index.tsx
 +++ b/src/pages/study/components/completion-screen/index.tsx
-@@ -3,7 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
+@@ -1,9 +1,10 @@
++import {againLink,next} from "@/groups"
+ import { useTranslation } from "react-i18next";
+ import { useLiveQuery } from "dexie-react-hooks";
  import { Button, Card, Text } from "@stellar-ui-kit/web";
  import { CheckCircle2, Flame } from "lucide-react";
  import { db } from "@/lib/db";
@@ -812,7 +862,7 @@ index 563a060..7cb1c37 100644
  import { computeStreak, formatTime } from "@/utils";
  import type { StudyMode } from "@/hooks/useStudySession";
  
-@@ -25,12 +25,11 @@ export const CompletionScreen = ({
+@@ -25,12 +26,11 @@ export const CompletionScreen = ({
    const { t } = useTranslation();
    const userId = useAuthStore((s) => s.user?.id ?? "");
    const isPractice = mode === "practice";
@@ -830,7 +880,7 @@ index 563a060..7cb1c37 100644
  
    return (
      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12">
-@@ -42,22 +41,8 @@ export const CompletionScreen = ({
+@@ -42,22 +42,8 @@ export const CompletionScreen = ({
              {t(isPractice ? "studyPracticeComplete" : "studySessionComplete")}
            </Text>
  
@@ -839,7 +889,7 @@ index 563a060..7cb1c37 100644
 -              {t("studyDailyGoalReached")}
 -            </Text>
 -          )}
-+          <p className="text-sm text-success">{reminder ? "下次可以再练练 " + reminder : "再试一句：如果每天只省 15 分钟，你会改变主意吗？"}</p>
++          <p className="text-sm text-success">{reminder ? "" + reminder : ""}</p>
          </div>
 -
 -        {!isPractice && !!streak && streak > 0 && (
@@ -854,11 +904,11 @@ index 563a060..7cb1c37 100644
          <div className="flex w-full justify-around gap-4 border-t border-border pt-4">
            <div className="flex flex-col items-center gap-0.5">
              <Text as="span" className="text-2xl font-bold tabular-nums">
-@@ -80,6 +65,7 @@ export const CompletionScreen = ({
+@@ -80,6 +66,7 @@ export const CompletionScreen = ({
            </div>
          </div>
  
-+        <a href="?practice" className="text-primary">再练一遍</a>
++        {next && <a className="text-primary" href={"?deck="+next.id}>下一组 · {next.name}</a>}<a href={againLink} className="text-primary">再练一遍</a>
          <Button type="button" className="w-full" onClick={onBack}>
            {t("studyBackToDashboard")}
          </Button>
@@ -891,10 +941,12 @@ index 6e4c4ed..1cf9772 100644
              </span>
              <span className="text-[10px] font-medium opacity-60">
 diff --git a/src/pages/study/index.tsx b/src/pages/study/index.tsx
-index 3ab005c..3ef7c8f 100644
+index 3ab005c..ac901b5 100644
 --- a/src/pages/study/index.tsx
 +++ b/src/pages/study/index.tsx
-@@ -2,17 +2,17 @@ import DOMPurify from "dompurify";
+@@ -1,18 +1,19 @@
++import {againLink,next} from "@/groups"
+ import DOMPurify from "dompurify";
  import { useCallback, useEffect, useMemo, useRef, useState } from "react";
  import type { MouseEvent } from "react";
  import { useTranslation } from "react-i18next";
@@ -916,7 +968,7 @@ index 3ab005c..3ef7c8f 100644
  
  import {
    formatTime,
-@@ -97,7 +97,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+@@ -97,7 +98,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
  
    const handleAnswer = useCallback(
      async (rating: 1 | 2 | 3 | 4) => {
@@ -925,7 +977,7 @@ index 3ab005c..3ef7c8f 100644
      },
      [answerCard],
    );
-@@ -105,8 +105,8 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+@@ -105,8 +106,8 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
    const handleFinish = useCallback(() => {
      saveSession().catch(console.error);
      if (mode === "scheduled" && answeredCount > 0) {
@@ -936,7 +988,7 @@ index 3ab005c..3ef7c8f 100644
      }
      navigate({ to: "/dashboard" });
    }, [saveSession, answeredCount, mode, navigate]);
-@@ -188,8 +188,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+@@ -188,8 +189,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
      const message =
        emptyReason === "no_cards" ? t("deckNoCards") : t("deckNoCardsDue");
  
@@ -946,17 +998,17 @@ index 3ab005c..3ef7c8f 100644
    }, [isLoaded, emptyReason]);
  
    const { sanitizedFront, sanitizedBack, frontAudio, backAudio } =
-@@ -226,7 +225,8 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+@@ -226,7 +226,8 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
        };
      }, [currentCard]);
  
 -  if (!isLoaded || emptyReason) {
-+  if(emptyReason) return <section className="rest"><h2>今天的卡片都练过了</h2><p>休息一下吧，到时间再回来复习。</p><a href="?practice">再练一遍</a></section>
++  if(emptyReason) return <section className="rest"><h2>本组暂无到期卡</h2>{next && <a className="text-primary" href={"?deck="+next.id}>下一组 · {next.name}</a>}<a href={againLink}>再练一遍</a></section>
 +  if (!isLoaded) {
      return <Loader />;
    }
  
-@@ -267,11 +267,11 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+@@ -267,11 +268,11 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
    const canFlip = !isTyping && revealed;
  
    const handleCardClick = (e: MouseEvent<HTMLDivElement>) => {
@@ -970,12 +1022,12 @@ index 3ab005c..3ef7c8f 100644
    };
  
    const frontLabel = cardTypeLabel ?? t("studyFrontLabel");
-@@ -326,7 +326,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
+@@ -326,7 +327,7 @@ const StudySession = ({ deckId, mode }: StudySessionProps) => {
              )}
            >
              <CardFace
 -              label={frontLabel}
-+              label={currentCard.front.includes("closer to work?") ? "试着用英语回答" : frontLabel}
++              label={currentCard.front.includes("?") ? "口语" : frontLabel}
                progress={progress}
                html={sanitizedFront}
                lang={deckLanguage}
@@ -988,13 +1040,13 @@ index 0000000..1378c2d
 +{"name":"又见 · 雅思口语","short_name":"又见背词","start_url":"./","scope":"./","display":"standalone","theme_color":"#f4f8f4","background_color":"#f4f8f4","icons":[{"src":"../icon192.png","sizes":"192x192","type":"image/png"},{"src":"../icon512.png","sizes":"512x512","type":"image/png"}]}
 diff --git a/static/sw.js b/static/sw.js
 new file mode 100644
-index 0000000..1a1ba40
+index 0000000..abf07d3
 --- /dev/null
 +++ b/static/sw.js
-@@ -0,0 +1,12 @@
-+const cacheName="again-think-ielts-v1"
+@@ -0,0 +1,13 @@
++const cacheName="again-think-ielts-v2"
 +const home=self.registration.scope
-+self.addEventListener("install",event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(["./","./study.css","./study.js","./app.webmanifest"]))))
++self.addEventListener("install",event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(["./","./study.css?v=2","./study.js?v=2","./app.webmanifest"]))))
 +self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()))
 +self.addEventListener("fetch",event=>{
 + const req=event.request
@@ -1004,6 +1056,7 @@ index 0000000..1a1ba40
 + return (await c.match(req.mode==="navigate"?home:req))||Response.error()
 + }))
 +})
++self.addEventListener("activate",event=>event.waitUntil(caches.delete("again-think-ielts-v1")))
 diff --git a/vite.local.ts b/vite.local.ts
 new file mode 100644
 index 0000000..d552503
