@@ -1,12 +1,12 @@
 diff --git a/build-local.sh b/build-local.sh
 new file mode 100644
-index 0000000..62d37d8
+index 0000000..687ddf8
 --- /dev/null
 +++ b/build-local.sh
 @@ -0,0 +1,3 @@
 +set -e
 +npx vite build --config vite.local.ts
-+sed -i 's/study.js"/study.js?v=2"/;s/study.css"/study.css?v=2"/' dist/index.html
++sed -i 's/study.js"/study.js?v=3"/;s/study.css"/study.css?v=3"/' dist/index.html
 diff --git a/index.html b/index.html
 index 4fcd4f6..f78eb75 100644
 --- a/index.html
@@ -186,12 +186,61 @@ index 4fcd4f6..f78eb75 100644
 -  </body>
 -</html>
 +<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f8f4"><link rel="apple-touch-icon" href="../icon180.png"><link rel="manifest" href="app.webmanifest"><title>又见 · 雅思口语</title></head><body><div id="root">准备卡片中…</div><script type="module" src="/src/local.tsx"></script></body></html>
+diff --git a/src/Memory.tsx b/src/Memory.tsx
+new file mode 100644
+index 0000000..435529f
+--- /dev/null
++++ b/src/Memory.tsx
+@@ -0,0 +1,43 @@
++import {useState} from "react"
++import {useLiveQuery} from "dexie-react-hooks"
++import {db} from "./lib/db"
++import {fsrs} from "ts-fsrs"
++const grades=["","忘了","有点难","记得","很熟"]
++const fmt=(s:string)=>new Date(s).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
++const engine=fsrs()
++const plain=(s:string)=>s.replace(/<[^>]+>/g,"")
++export function Memory(){
++ const [sel,choose]=useState(""),[status,setStatus]=useState("")
++ const info=useLiveQuery(async()=>{
++  const logs=(await db.revlog.orderBy("reviewed_at").reverse().toArray()).filter(r=>r.review_type!=="practice")
++  const states=(await db.card_state.toArray()).filter(s=>s.reps&&s.last_review)
++  const cards=await db.cards.toArray(),titles=await db.decks.toArray()
++  return {logs,items:states.flatMap(s=>{
++   const c=cards.find(c=>c.id===s.card_id),history=logs.filter(r=>r.card_id===s.card_id)
++   return c&&history.length?[{s,c,history,name:titles.find(t=>t.id===c.deck_id)?.name}]:[]
++  }).sort((a,b)=>b.history[0].reviewed_at.localeCompare(a.history[0].reviewed_at))}
++ },[])
++ if(!info)return null
++ if(!info.items.length)return <section className="rest">给第一张卡评分后，就有记录了。<a href="./">开始</a></section>
++ const {s,c,history,name}=info.items.find(x=>x.c.id===sel)??info.items[0]
++ const elapsed=Math.max(0,(Date.now()-Date.parse(s.last_review!))/86400000)
++ const recall=(days:number)=>engine.forgetting_curve(days,s.stability)
++ const span=Math.max(7,Math.ceil(elapsed),Math.ceil((Date.parse(s.due)-Date.parse(s.last_review!))/86400000))
++ const path=Array.from({length:161},(_,i)=>[34+i*1.7,12+100*(1-recall(span*i/160))].join(",")).join(" ")
++ const prompt=["今日复练",name,plain(c.front),plain(c.back.split("</strong>")[0]),grades[history[0].rating],"只出一道新语境题，先不揭晓答案。"].join("｜")
++ async function copy(){try{await navigator.clipboard.writeText(prompt);setStatus("已复制，粘贴到 Dify 雅思陪练")}catch{setStatus(prompt)}}
++ return <main className="memory"><h2>记忆曲线</h2>
++ <select aria-label="选择卡片" value={c.id} onChange={e=>{choose(e.target.value);setStatus("")}}>{info.items.map(x=><option key={x.c.id} value={x.c.id}>{grades[x.history[0].rating]} · {plain(x.c.front)}</option>)}</select>
++ <h3>{plain(c.front)}</h3>
++ <p>明天预计记得 {Math.round(recall(elapsed+1)*100)}% · {Date.parse(s.due)<=Date.now()?"已到期":fmt(s.due)+" 复习"}</p>
++ <svg viewBox="0 0 325 143" role="img" aria-label="FSRS 从上次评分起估计的记忆保持率">
++ {[0,50,100].map(y=><g key={y}><text x="0" y={16+y}>{100-y}%</text><path d={"M34 "+(12+y)+"H306"} stroke="#d1ded4"/></g>)}
++ <polyline points={path} stroke="#247453" strokeWidth="2.6" fill="none"/>
++ <circle cx={34+272*elapsed/span} cy={12+100*(1-recall(elapsed))} r="4" fill="#247453"/>
++ <text x="34" y="133">上次评分</text><text x="306" y="133" textAnchor="end">{span} 天后</text></svg>
++ <small>不再复习时的 FSRS 预测 · 圆点代表现在</small>
++ <h3>实际自评</h3>
++ {history.slice(0,12).map(r=><p key={r.id}>{fmt(r.reviewed_at)}　{grades[r.rating]}　{r.next_due?"→ "+fmt(r.next_due):""}</p>)}
++ <button onClick={copy}>复制到 Dify 复练</button>
++ {status&&<p role="status">{status}</p>}<a href="./">回到今日练习</a></main>
++}
 diff --git a/src/groups.ts b/src/groups.ts
 new file mode 100644
-index 0000000..5b8355c
+index 0000000..6308227
 --- /dev/null
 +++ b/src/groups.ts
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,42 @@
 +export const decks=[
 + {id:"speaking-tradeoff-01",name:"房租与通勤",cards:[
 + ["The savings were offset by higher rents.","offset · 抵消","Higher bills offset the savings."],
@@ -212,13 +261,30 @@ index 0000000..5b8355c
 + ["I’d switch to public transport if it were more reliable.","switch to · 改用","I switched to cycling when fares went up."],
 + ["How could your city persuade people to drive less?","点出障碍，再给办法","Long waits put people off taking the bus. More frequent services would make it easier to switch."]]}
 +]
-+const params=new URLSearchParams(location.search)
-+export const group=decks.find(d=>d.id===params.get("deck"))??decks[0]
++import starter from "../static/daily.json"
++export const params=new URLSearchParams(location.search)
 +export const practice=params.has("practice")
-+export const againLink="?deck="+group.id+"&practice"
-+export const next=decks[decks.indexOf(group)+1]
++export const shanghai=(d=new Date())=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)
++export const day=shanghai()
++export let group=decks[0],next:typeof group|undefined,againLink="",todayId="",dueCount=0
++export const setDue=(n:number)=>{dueCount=n}
++export async function loadGroups(){
++ let feed=starter
++ try{
++  const res=await fetch("./daily.json",{cache:"no-store",signal:AbortSignal.timeout?.(4500)})
++  const raw=await res.json()
++  if(Array.isArray(raw)&&raw.length)feed=raw
++ }catch{}
++ const valid=feed.filter(d=>d&&/^20\d\d-\d\d-\d\d$/.test(d.id)&&d.id<=day&&typeof d.name==="string"&&Array.isArray(d.cards)&&d.cards.length===5&&d.cards.every((c:any)=>Array.isArray(c)&&c.length===3&&c.every((v:any)=>typeof v==="string"&&v.length>0&&v.length<=350&&!/[<>]/.test(v)))).sort((a,b)=>b.id.localeCompare(a.id))
++ decks.unshift(...valid)
++ todayId=decks[0].id
++ group=decks.find(d=>d.id===params.get("deck"))??decks[0]
++ if(params.get("deck")==="due")group={id:"due",name:"到期复习",cards:[]}
++ againLink=group.id==="due"?"./":"?deck="+group.id+"&practice"
++ next=group.id==="due"?decks[0]:decks[decks.indexOf(group)+1]
++}
 diff --git a/src/hooks/useStudySession.ts b/src/hooks/useStudySession.ts
-index 4e2144a..4f727bb 100644
+index 4e2144a..8fc2ba6 100644
 --- a/src/hooks/useStudySession.ts
 +++ b/src/hooks/useStudySession.ts
 @@ -1,35 +1,35 @@
@@ -411,7 +477,7 @@ index 4e2144a..4f727bb 100644
 +    
 +
 +    async function load() {
-+      const deckIds = await getAllDescendantDeckIds(deckId);
++      const deckIds = deckId==="due" ? (await db.decks.toArray()).map(d=>d.id) : await getAllDescendantDeckIds(deckId);
 +
 +      const deckRecords = await db.decks
 +        .where("id")
@@ -423,7 +489,7 @@ index 4e2144a..4f727bb 100644
 +        deckRecords.map((d) => [d.id, d.daily_goal]),
 +      );
        const rootLimit =
-         mode === "practice" ? Infinity : (deckLimitMap.get(deckId) ?? 9999);
+-        mode === "practice" ? Infinity : (deckLimitMap.get(deckId) ?? 9999);
 -
 -      const allCards = await db.cards
 -        .where("deck_id")
@@ -433,6 +499,7 @@ index 4e2144a..4f727bb 100644
 -
 -      const cardIds = allCards.map((c) => c.id);
 -
++        deckId==="due" ? 5 : mode === "practice" ? Infinity : (deckLimitMap.get(deckId) ?? 9999);
 +
 +      const allCards = await db.cards
 +        .where("deck_id")
@@ -445,7 +512,8 @@ index 4e2144a..4f727bb 100644
        const states = await db.card_state
          .where("card_id")
          .anyOf(cardIds)
-         .filter((s) => mode === "practice" || new Date(s.due) <= today)
+-        .filter((s) => mode === "practice" || new Date(s.due) <= today)
++        .filter((s) => deckId==="due" ? s.reps>0 && new Date(s.due)<=today : mode === "practice" || new Date(s.due) <= today)
          .toArray();
 -
 -      const cardMap = new Map(allCards.map((c) => [c.id, c]));
@@ -504,7 +572,7 @@ index 4e2144a..4f727bb 100644
 +        }
 +      }
 +
-+      const queued = interleaveDecks(buckets, rootLimit);
++      const queued = deckId==="due" ? Array.from(buckets.values()).flat().sort((a,b)=>a.state.due.localeCompare(b.state.due)).slice(0,5) : interleaveDecks(buckets, rootLimit);
 +
 +      setQueue(queued);
 +      setDailyGoal(deckLimitMap.get(deckId) ?? 0);
@@ -584,7 +652,28 @@ index 4e2144a..4f727bb 100644
    }, [currentItem, f, mode]);
  
    const answerCard = useCallback(
-@@ -292,8 +292,8 @@ export const useStudySession = (
+@@ -255,6 +255,7 @@ export const useStudySession = (
+         const result = f.next(fsrsCard, now, grade);
+         const { card: nextCard, log } = result;
+ 
++        await db.transaction("rw",db.card_state,db.revlog,async()=>{
+         await db.card_state.update(currentItem.state.id, {
+           stability: nextCard.stability,
+           difficulty: nextCard.difficulty,
+@@ -280,9 +281,12 @@ export const useStudySession = (
+           review_time_ms: elapsedMs,
+           reviewed_at: now.toISOString(),
+           review_type: "scheduled",
++          next_due:nextCard.due.toISOString(),
++          stability_after:nextCard.stability,
+           pending_sync: 1,
+         });
+ 
++        })
+         setAnsweredCount((n) => n + 1);
+         setIndex((i) => i + 1);
+         cardShownAt.current = new Date();
+@@ -292,8 +296,8 @@ export const useStudySession = (
      },
      [currentItem, f, mode, userId],
    );
@@ -595,7 +684,7 @@ index 4e2144a..4f727bb 100644
      if (sessionSaved.current || answeredCount === 0 || !userId) {
        return;
      }
-@@ -307,47 +307,47 @@ export const useStudySession = (
+@@ -307,47 +311,47 @@ export const useStudySession = (
      }
  
      const now = new Date();
@@ -684,10 +773,19 @@ index 4e2144a..4f727bb 100644
      mode,
    };
 diff --git a/src/lib/db.ts b/src/lib/db.ts
-index 961fe76..c1bfedf 100644
+index 961fe76..5909bf3 100644
 --- a/src/lib/db.ts
 +++ b/src/lib/db.ts
-@@ -95,7 +95,7 @@ class ThinkCardsDB extends Dexie {
+@@ -45,6 +45,8 @@ export interface ICardState {
+ }
+ 
+ export interface IRevlog {
++  next_due?:string;
++  stability_after?:number;
+   id: string;
+   card_id: string;
+   user_id: string;
+@@ -95,7 +97,7 @@ class ThinkCardsDB extends Dexie {
    profile_cache!: EntityTable<IProfileCache, "id">;
  
    constructor() {
@@ -698,10 +796,10 @@ index 961fe76..c1bfedf 100644
        cards: "id, deck_id, type, pending_sync, deleted_at",
 diff --git a/src/local.css b/src/local.css
 new file mode 100644
-index 0000000..4fcf2ee
+index 0000000..7093881
 --- /dev/null
 +++ b/src/local.css
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,32 @@
 +body,#root{min-height:100svh;background:#f4f8f4;color:#193d32}
 +#root{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 +#root *{--color-primary:#247453;--color-primary-soft:#dcefe6;--color-primary-text:#165c41;--color-border:#dbe6df;--color-surface:#fff;--color-foreground:#163c31;--color-muted:#62776c}
@@ -726,12 +824,21 @@ index 0000000..4fcf2ee
 +#root .grid>div{height:clamp(310px,46svh,455px)}
 +#root .prose{padding:12px 18px}
 +header select{appearance:auto;background:transparent;font-size:16px;color:#17674b;padding:4px}header a{line-height:32px}.rest a{padding:5px}#root .prose p{font-size:18px}
++.memory{margin:12px auto;width:min(90%,420px);font-size:14px;line-height:1.7}
++.memory h2{font-size:23px;font-weight:600}
++.memory h3{font-size:17px;margin:18px 0 8px;font-weight:600}
++.memory select,.memory button{display:block;width:100%;padding:12px;border-radius:10px;background:white;margin:15px 0;font-size:16px}
++.memory button{background:#247453;color:white}
++.memory svg{margin-top:16px;font-size:10px;fill:#577064}
++.memory a,footer a{color:#17674b;display:inline-block;padding:8px;font-size:14px}
++header .due{left:auto;right:12px;font-size:13px}
 diff --git a/src/local.tsx b/src/local.tsx
 new file mode 100644
-index 0000000..f5cda90
+index 0000000..b78084a
 --- /dev/null
 +++ b/src/local.tsx
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,57 @@
++import {useEffect,useState} from "react"
 +import "@stellar-ui-kit/web/dist/styles.css"
 +import "./index.css"
 +import "./local.css"
@@ -745,13 +852,24 @@ index 0000000..f5cda90
 +import {StudyPage} from "@/pages/study"
 +import {bulkAddCards} from "@/pages/generate-cards/bulk-add"
 +import {decks,group,practice} from "./groups"
-+const deckId=group.id
++import {loadGroups,params,day,shanghai,setDue,todayId} from "./groups"
++import {Memory} from "./Memory"
++import {useLiveQuery} from "dexie-react-hooks"
++function Due(){
++ const [tick,refresh]=useState(0)
++ useEffect(()=>{const id=setInterval(()=>refresh(n=>n+1),15000);return ()=>clearInterval(id)},[])
++ const n=useLiveQuery(()=>db.card_state.filter(s=>s.reps>0&&Date.parse(s.due)<=Date.now()).count(),[tick])
++ return <a className="due" href="?deck=due">复习 {n??0}</a>
++}
 +const root=createRoot(document.getElementById("root")!)
 +const fail=()=>root.render(<section className="rest"><h2>没能读写本机记录</h2><p>请允许网站存储数据后重试。</p><a href="./">重试</a></section>)
 +window.addEventListener("storageerror",fail)
 +async function run(){
 +await i18next.use(initReactI18next).init({lng:"zh",resources:{zh:{translation:{...zh,studyBackToDashboard:"回到又见",studyFrontLabel:"释义",studyBackLabel:"例句",studyRatingAgain:"忘了",studyRatingHard:"有点难",studyRatingGood:"记得",studyRatingEasy:"很熟",studySessionComplete:"这轮练完了",studyDailyGoalReached:"试着用自己的话，说说通勤时间值多少钱。"}}},interpolation:{escapeValue:false}})
-+await db.transaction("rw",db.decks,db.cards,db.card_state,async()=>{
++await loadGroups()
++const memory=params.has("memory")
++const deckId=group.id
++if(!memory&&deckId!=="due")await db.transaction("rw",db.decks,db.cards,db.card_state,async()=>{
 + const cards=group.cards.map(([front,meaning,example])=>({type:"basic" as const,front:"<strong>"+front+"</strong>",back:"<strong>"+meaning+"</strong><p>"+example+"</p>"}))
 + if(await db.decks.get(deckId)){
 +   const saved=await db.cards.where("deck_id").equals(deckId).toArray()
@@ -765,10 +883,14 @@ index 0000000..f5cda90
 + await db.decks.add({id:deckId,user_id:"device",name:group.name,parent_id:null,daily_goal:5,language:"en-US",created_at:now,updated_at:now,pending_sync:0,deleted_at:null})
 + await bulkAddCards(deckId,cards)
 +})
++const count=await db.card_state.filter(s=>s.reps>0&&Date.parse(s.due)<=Date.now()).count()
++setDue(count)
++if(count&&!memory&&!params.has("deck")&&!practice){location.replace("?deck=due");return}
++if(!memory&&!params.has("deck"))document.addEventListener("visibilitychange",()=>{if(!document.hidden&&day!==shanghai())location.reload()})
 +root.render(<QueryClientProvider client={new QueryClient()}><ThemeProvider variant="light">
-+<header><a href="../">‹ 又见</a><select aria-label="切换话题" value={deckId} onChange={e=>location.assign("?deck="+e.target.value)}>{decks.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></header>
-+<StudyPage deckId={deckId} mode={practice?"practice":"scheduled"}/>
-+<footer><a href="https://github.com/vs-front-end/think-cards">Think Cards</a> · 仅存本机</footer></ThemeProvider></QueryClientProvider>)
++<header><a href="../">‹ 又见</a>{!memory&&<select aria-label="切换话题" value={deckId} onChange={e=>location.assign("?deck="+e.target.value)}><option value="due">到期复习</option>{decks.map(d=><option key={d.id} value={d.id}>{d.id===todayId?(day===todayId?"今日 · ":"最近 · "):""}{d.name}</option>)}</select>}<Due/></header>
++{memory?<Memory/>:<StudyPage deckId={deckId} mode={practice?"practice":"scheduled"}/>}
++<footer><a href="?memory">记忆曲线</a> · 仅存本机</footer></ThemeProvider></QueryClientProvider>)
 +}
 +run().catch(e=>{console.error(e);fail()})
 +
@@ -847,11 +969,11 @@ index 93666f0..9b2a678 100644
                  [ R ]
                </span>
 diff --git a/src/pages/study/components/completion-screen/index.tsx b/src/pages/study/components/completion-screen/index.tsx
-index 563a060..cfec23f 100644
+index 563a060..93ae3c9 100644
 --- a/src/pages/study/components/completion-screen/index.tsx
 +++ b/src/pages/study/components/completion-screen/index.tsx
 @@ -1,9 +1,10 @@
-+import {againLink,next} from "@/groups"
++import {againLink,next,group,dueCount} from "@/groups"
  import { useTranslation } from "react-i18next";
  import { useLiveQuery } from "dexie-react-hooks";
  import { Button, Card, Text } from "@stellar-ui-kit/web";
@@ -908,7 +1030,7 @@ index 563a060..cfec23f 100644
            </div>
          </div>
  
-+        {next && <a className="text-primary" href={"?deck="+next.id}>下一组 · {next.name}</a>}<a href={againLink} className="text-primary">再练一遍</a>
++        {group.id==="due"&&dueCount>answeredCount&&<a href="?deck=due">继续复习</a>}{next && <a className="text-primary" href={"?deck="+next.id}>{group.id==="due"?"今日":"下一组"} · {next.name}</a>}{group.id!=="due"&&<a href={againLink} className="text-primary">再练一遍</a>}
          <Button type="button" className="w-full" onClick={onBack}>
            {t("studyBackToDashboard")}
          </Button>
@@ -941,11 +1063,11 @@ index 6e4c4ed..1cf9772 100644
              </span>
              <span className="text-[10px] font-medium opacity-60">
 diff --git a/src/pages/study/index.tsx b/src/pages/study/index.tsx
-index 3ab005c..ac901b5 100644
+index 3ab005c..fa0169f 100644
 --- a/src/pages/study/index.tsx
 +++ b/src/pages/study/index.tsx
 @@ -1,18 +1,19 @@
-+import {againLink,next} from "@/groups"
++import {againLink,next,group,dueCount} from "@/groups"
  import DOMPurify from "dompurify";
  import { useCallback, useEffect, useMemo, useRef, useState } from "react";
  import type { MouseEvent } from "react";
@@ -1003,7 +1125,7 @@ index 3ab005c..ac901b5 100644
      }, [currentCard]);
  
 -  if (!isLoaded || emptyReason) {
-+  if(emptyReason) return <section className="rest"><h2>本组暂无到期卡</h2>{next && <a className="text-primary" href={"?deck="+next.id}>下一组 · {next.name}</a>}<a href={againLink}>再练一遍</a></section>
++  if(emptyReason) return <section className="rest"><h2>本组暂无到期卡</h2>{next && <a className="text-primary" href={"?deck="+next.id}>{group.id==="due"?"今日":"下一组"} · {next.name}</a>}{group.id!=="due"&&<a href={againLink}>再练一遍</a>}</section>
 +  if (!isLoaded) {
      return <Loader />;
    }
@@ -1038,25 +1160,64 @@ index 0000000..1378c2d
 +++ b/static/app.webmanifest
 @@ -0,0 +1 @@
 +{"name":"又见 · 雅思口语","short_name":"又见背词","start_url":"./","scope":"./","display":"standalone","theme_color":"#f4f8f4","background_color":"#f4f8f4","icons":[{"src":"../icon192.png","sizes":"192x192","type":"image/png"},{"src":"../icon512.png","sizes":"512x512","type":"image/png"}]}
+diff --git a/static/daily.json b/static/daily.json
+new file mode 100644
+index 0000000..48fb686
+--- /dev/null
++++ b/static/daily.json
+@@ -0,0 +1,26 @@
++[
++{"id":"2026-12-18","name":"拖延与启动","cards":[
++["I kept putting off writing the first draft.","put off doing · 拖着不做","I put off replying until Friday."],
++["The sheer scale of the task put me off.","put someone off · 让人望而却步","The price put me off buying it."],
++["I finally got round to revising my introduction.","get round to doing · 终于抽空做","I never got round to calling back."],
++["Once I’d made a start, I got into the swing of it.","get into the swing of it · 渐入佳境","It took me a week to get into the swing of it."],
++["What helps you start a task you’ve been putting off?","具体动作 → 变化","I write one rough sentence. Once I’ve made a start, I usually get into the swing of it."]]},
++{"id":"2026-12-19","name":"取舍与预算","cards":[
++["I’m reluctant to pay for features I’ll barely use.","be reluctant to · 不太情愿","She was reluctant to sign up for a year."],
++["I’d rather pay a bit more upfront.","upfront · 预先支付","We paid six months’ rent upfront."],
++["Small monthly charges soon add up.","add up · 积少成多","Those taxi fares really add up."],
++["It works out cheaper in the long run.","work out cheaper · 算下来更便宜","The annual pass works out cheaper."],
++["Would you rather rent equipment or buy it?","频率 → 总成本","I’d rent it for a weekend. If I used it every week, buying it would work out cheaper."]]},
++{"id":"2026-12-20","name":"说清数据变化","cards":[
++["Demand peaked at noon.","peak at · 在某时或某值达到峰值","Sales peaked at 800 units."],
++["Power use fell by a third.","fall by · 下降了多少","Demand fell by 20 units, from 80 to 60."],
++["The figure fell to a third of its original level.","fall to · 降到多少","The share fell to 12%."],
++["Demand levelled off towards the end of the day.","level off · 趋于平稳","After a sharp rise, prices levelled off."],
++["Sales fell from 90 to 60 and then stayed there. How would you describe that?","先说降幅，再说趋势","Sales fell by a third to 60 units and then levelled off."]]},
++{"id":"2026-12-21","name":"证据与推断","cards":[
++["There’s a link between noise and poor sleep.","a link between A and B · 两者有关联","We found a link between cost and location."],
++["That doesn’t necessarily mean one causes the other.","not necessarily · 未必","A higher price doesn’t necessarily mean better quality."],
++["We can’t rule out other explanations.","rule out · 排除","We can’t rule out a measurement error."],
++["The gap may be partly due to differences in age.","be partly due to · 部分归因于","The delay was partly due to fog."],
++["People who cycle report less stress. Does cycling reduce stress?","承认关联 → 提出另一解释","Possibly, but we can’t rule out other factors. Cyclists might have shorter commutes."]]}
++]
 diff --git a/static/sw.js b/static/sw.js
 new file mode 100644
-index 0000000..abf07d3
+index 0000000..1ce0041
 --- /dev/null
 +++ b/static/sw.js
-@@ -0,0 +1,13 @@
-+const cacheName="again-think-ielts-v2"
-+const home=self.registration.scope
-+self.addEventListener("install",event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(["./","./study.css?v=2","./study.js?v=2","./app.webmanifest"]))))
-+self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()))
-+self.addEventListener("fetch",event=>{
-+ const req=event.request
-+ if(req.method!=="GET"||!req.url.startsWith(home))return
-+ event.respondWith(fetch(req).catch(async()=>{
-+ const c=await caches.open(cacheName)
-+ return (await c.match(req.mode==="navigate"?home:req))||Response.error()
-+ }))
+@@ -0,0 +1,20 @@
++const key="again-think-ielts-v3",home=self.registration.scope
++const assets=["./","./study.css?v=3","./study.js?v=3","./app.webmanifest","./daily.json"]
++self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets.map(a=>new Request(new URL(a,home),{cache:"reload"})))).then(()=>self.skipWaiting())))
++self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()))
++self.addEventListener("fetch",e=>{
++ const r=e.request
++ if(r.method!=="GET"||!r.url.startsWith(home))return
++ e.respondWith((async()=>{
++ const c=await caches.open(key)
++ const dest=r.mode==="navigate"?home:r.url
++ try{
++ const res=await fetch(r)
++ if(res.ok){
++ if(r.url===home+"daily.json"&&Array.isArray(await res.clone().json()))await c.put(dest,res.clone())
++ return res
++ }
++ }catch{}
++ return (await c.match(dest))||Response.error()
++ })())
 +})
-+self.addEventListener("activate",event=>event.waitUntil(caches.delete("again-think-ielts-v1")))
 diff --git a/vite.local.ts b/vite.local.ts
 new file mode 100644
 index 0000000..d552503

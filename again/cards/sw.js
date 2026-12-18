@@ -1,13 +1,20 @@
-const cacheName="again-think-ielts-v2"
-const home=self.registration.scope
-self.addEventListener("install",event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(["./","./study.css?v=2","./study.js?v=2","./app.webmanifest"]))))
-self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()))
-self.addEventListener("fetch",event=>{
- const req=event.request
- if(req.method!=="GET"||!req.url.startsWith(home))return
- event.respondWith(fetch(req).catch(async()=>{
- const c=await caches.open(cacheName)
- return (await c.match(req.mode==="navigate"?home:req))||Response.error()
- }))
+const key="again-think-ielts-v3",home=self.registration.scope
+const assets=["./","./study.css?v=3","./study.js?v=3","./app.webmanifest","./daily.json"]
+self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets.map(a=>new Request(new URL(a,home),{cache:"reload"})))).then(()=>self.skipWaiting())))
+self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()))
+self.addEventListener("fetch",e=>{
+ const r=e.request
+ if(r.method!=="GET"||!r.url.startsWith(home))return
+ e.respondWith((async()=>{
+ const c=await caches.open(key)
+ const dest=r.mode==="navigate"?home:r.url
+ try{
+ const res=await fetch(r)
+ if(res.ok){
+ if(r.url===home+"daily.json"&&Array.isArray(await res.clone().json()))await c.put(dest,res.clone())
+ return res
+ }
+ }catch{}
+ return (await c.match(dest))||Response.error()
+ })())
 })
-self.addEventListener("activate",event=>event.waitUntil(caches.delete("again-think-ielts-v1")))
