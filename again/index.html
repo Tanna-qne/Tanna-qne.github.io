@@ -397,6 +397,8 @@ function respond(){
  if(!t)return
  if(/(?:app-|sk-)[a-z0-9_-]{8,}/i.test(t))return toast('请别填密钥')
  if(isRest(t))return pausePocket()
+ const command=parse6(t)
+ if(command)return offer6(command)
  if(/^(我|这点|终于|现在|已经|好像)*(想通|懂|弄懂|搞懂|明白)了[。！!]*$/.test(t)){
   replyDraft='';return finishPocket('')
  }
@@ -501,6 +503,7 @@ function welcome(){
  const cue=brief()
  return '<div class="hello"><h1>'+esc(cue?.text||'今天想聊什么？')+'</h1>'+
  '<form id="composer" onsubmit="beginTalk();return false"><textarea id="opening" rows="2" maxlength="1200" aria-label="想说的话" placeholder="直接说就好">'+esc(draft)+'</textarea><button type="submit">接着聊</button></form>'+
+ (pending6().length?btn('核对手机上的安排',"go('hub')",'line'):dueWord()&&journal().pause!==date()?btn('复习一个词',"go('hub')",'line'):'')+
  (cue?.k!=null?btn('今天先不问了','silenceToday()','line'):'')+
  '<div class="row">'+btn('做三分钟',"go('home')")+btn('看计划',"go('plan')")+'</div></div>'
 }
@@ -533,6 +536,8 @@ function go(v='home',n=0){
  $('menu').textContent=(v==='welcome'||v=='home')?'•••':'×'
  $('menu').setAttribute('aria-label',(v==='welcome'||v=='home')?'更多':'关闭')
  if(v==='welcome')html=welcome()
+ else if(v==='action')html=actionView()
+ else if(v==='hub')html=hub6()
  else if(v==='preferences')html=preferences()
  else if(v==='home'){
  html=pocketHome()+btn('回去聊聊',"go('welcome')",'line')
@@ -560,6 +565,7 @@ function go(v='home',n=0){
  if(kind(p)>=0){
  html+=btn('和又见聊计划','chatStart('+kind(p)+')','line')
  const upcoming=(p.schedule||[]).filter(x=>x.date>date())
+ if(p.schedule?.some(d=>d.minutes&&!d.done&&d.date>=date()))html+=btn('导出计划到日历','plan6()','line')
  if(upcoming.length)html+='<details><summary>接下来的安排</summary>'+scheduleList(upcoming)+'</details>'
  if(isExam(p)&&!today)html+=btn('雅思口语 · 练 5 张卡',"location.href='./cards/'",'line')
  }
@@ -575,7 +581,7 @@ function go(v='home',n=0){
  }else if(v=='quiz'){html=quizPage(real?p:null)
  }else if(v=='review'){html='<small>Quizlet · '+esc(p.title)+'</small><h1>下次想再练什么？</h1><textarea id="qlog" aria-label="复习记录" placeholder="例如，还是分不清 False 和 Not Given"></textarea>'+btn('记下','logQuiz()','solid')
  }else if(v=='more'){
- html+=btn('相处方式与跟进',"go('preferences')",'line')+btn('做三分钟',"go('home')",'line')
+ html+=btn('手机联动',"go('hub')",'line')+btn('相处方式与跟进',"go('preferences')",'line')+btn('做三分钟',"go('home')",'line')
  html+=btn(real?'当前计划 · '+esc(p.title):'定个截止日期',"go('plan')",'line')+btn('换个方向',"go('switch')",'line')+btn('走过的小步',"go('pocketHistory')",'line')
  let options=s.projects.map((q,i)=>q.sample?'':'<option value="'+i+'" '+(s.current==i?'selected':'')+'>'+esc(q.title)+'</option>').join('')
  if(real)html+=(s.projects.filter(q=>!q.sample).length>1?'<select aria-label="切换目标" onchange="s.current=+this.value;resetFocus();save();go()">'+options+'</select>':'')+btn('回顾',"go('history')",'line')+(rest.length?btn('调整目标',"go('edit')",'line'):'')
@@ -754,6 +760,8 @@ async function sendChat(){
   ;(p.dialog??=[]).push({role:'user',text:q,at:Date.now()},{role:'assistant',text:'嗯，今天到这儿。下次从这里接。',at:Date.now()})
   p.dialog=p.dialog.slice(-30);save();return chatRender()
  }
+ const localAction=parse6(q)
+ if(localAction)return offer6(localAction)
  if(!connection&&/只有.{0,3}分钟|就.{0,3}分钟|简单点|降难度/.test(q)){
    draft='';chooseTrack(track);journal().light=date();save();return go()
  }
@@ -864,7 +872,161 @@ async function askDify(query,p,signal,message){
  return res.json()
 }
 
+// Only explicit user input can propose a device action. Never execute model output.
+let proposal6=null
+const actions=()=>s.actions??=[]
+const pending6=()=>actions().filter(x=>x.state==='waiting')
+const dueWord=()=>actions().find(x=>x.type==='word'&&x.next<=date())
+function cnNum(t){
+ if(/^\d+$/.test(t))return Number(t)
+ let n=0,d=0
+ for(const c of t){
+  const u=({十:10,百:100,千:1000})[c]
+  if(u){n+=(d||1)*u;d=0}else d='零一二三四五六七八九'.indexOf(c==='两'?'二':c)
+ }
+ return n+d
+}
+function parse6(raw){
+ const t=raw.trim().replace(/[。！!]+$/,'')
+ if(isMemoryCmd(t)||/^(不要|别|不用|取消|如果|假如|不想|怎么)/.test(t))return
+ let m=t.match(/^(?:我|今天|刚刚|刚才|一共|已经|又|完成了|做了|记录|帮我记一下|\s)*(\d{1,4}|[一二两三四五六七八九十百千零]+)\s*(?:个|次|下)?\s*(深蹲|仰卧起坐|半?引体向上|半?俯卧撑|卷腹)$/)
+ if(m&&cnNum(m[1])>0)return {type:'move',name:m[2],n:cnNum(m[1]),title:m[2]+' × '+cnNum(m[1])}
+ m=t.match(/^(?:我|这个月|本月|想|要|打算|计划|希望|准备)*(?:攒|存)(?:下|够|钱)?\s*([\d一二两三四五六七八九十百千零]+)\s*(?:元|块钱|块)?$/)
+ if(m&&cnNum(m[1])>0&&cnNum(m[1])<=1e7){
+  const end=new Date(now().getFullYear(),now().getMonth()+1,0),n=cnNum(m[1])
+  return {type:'budget',title:'本月储蓄目标 ¥'+n,end:date(end),n}
+ }
+ m=t.match(/^(?:复习词|加入复习|记单词|单词)\s*[：:]?\s*([a-zA-Z][a-zA-Z '-]{0,65}?)(?:\s*[｜|：:]\s*(.{1,100}))?$/)||t.match(/^([a-zA-Z][a-zA-Z '-]{0,65}?)\s*(?:这个词|这个单词)?(?:我)?又?忘了$/)
+ if(m)return {type:'word',title:m[1].trim(),back:m[2]||'',next:date(),level:0}
+ if(!/提醒我|加到日历|加入日历|记到日历|安排到日历/.test(t)||/别提醒|不用提醒|不要提醒|取消提醒/.test(t))return
+ let day6=shift(/后天/.test(t)?2:/明天|明晚|明早/.test(t)?1:0)
+ const num=t.match(/(\d{4}-\d\d-\d\d)/)
+ if(num)day6=num[1]
+ const part=t.match(/早上|上午|下午|中午|晚上|明晚|明早|今晚|早晨/)?.[0]||''
+ const time=t.match(/([零一二两三四五六七八九十\d]{1,3})(?:点(半|[零一二两三四五六七八九十\d]{1,3}分)?|[:：](\d\d))/)
+ let h=time?cnNum(time[1]):/晚/.test(part)?19:/下午/.test(part)?15:/中午/.test(part)?12:9
+ if(h<12&&/晚|下午|中午/.test(part))h+=12
+ const min=time?(time[2]==='半'?30:cnNum(time[3]||time[2]?.replace('分','')||'0')):0
+ const title=t.replace(num?.[0]||'','').replace(time?.[0]||'','').replace(part,'').replace(/明天|今天|后天|提醒我|加到日历|加入日历|记到日历|安排到日历|^请|帮我|^[，,：: ]+/g,'').trim()
+ const ambiguous=/周[一二三四五六日天末]|星期|每[天晚周月]|下月|号|分钟后|小时后|月\d|大后天/.test(t)||min>59||h>23||(!part&&!time&&!num&&!/今天|明天|后天/.test(t))
+ return {type:'phone',title,when:ambiguous?'':day6+'T'+String(h).padStart(2,'0')+':'+String(min).padStart(2,'0'),minutes:30,calendar:t.includes('日历')}
+}
+function offer6(x){
+ proposal6=x
+ go('action')
+}
+function plan6(){
+ const days=(project()?.schedule||[]).filter(a=>!a.done&&a.minutes&&a.date>=date())
+ if(!days.length)return toast('没有待安排的练习')
+ offer6({type:'phone',title:'计划 · '+days.length+' 项',batch:days,when:days[0].date+'T19:00',calendar:true})
+}
+function actionView(){
+ const x=proposal6
+ if(!x)return hub6()
+ let body='<h1>'+esc(x.title||'安排时间')+'</h1>'
+ if(x.type==='phone'){
+  body=x.batch?body+scheduleList(x.batch):'<label>要做什么<input id="aTitle" maxlength="160" value="'+esc(x.title)+'"></label>'
+  body+='<label>'+(x.batch?'每天开始时间':'手机当地时间')+'<input id="aTime" type="'+(x.batch?'time':'datetime-local')+'" value="'+esc(x.batch?x.when.slice(-5):x.when)+'"></label>'
+  if(!x.batch)body+='<label>日历时长（分钟）<input type="number" id="aMin" min="1" max="1440" value="30"></label>'
+  const cal=btn('导出日历 .ics',"commit6('ics')",x.calendar?'solid':'line')
+  const rem=x.batch?'':btn('交给「又见提醒」',"commit6('shortcut')",x.calendar?'line':'solid')
+  body+='<small>请核对时间。导出后在日历里确认添加，之后改计划需手动更新。</small>'+(x.calendar?cal+rem:rem+cal)+(x.batch?'':setup6())
+ }else{
+  if(actions().some(a=>a.day===date()&&a.title===x.title&&a.type==='move'))body+='<p>今天已有相同记录。又做了一组才确认。</p>'
+  if(x.type==='move')body+='<p>今天已记 '+actions().filter(a=>a.day===date()&&a.name===x.name).reduce((z,a)=>z+a.n,0)+' 次。只记录这次，不写入 Apple 健康。</p>'
+  if(x.type==='budget')body+='<p>到 '+x.end+'，从今天算约 ¥'+Math.ceil(x.n/(Number(x.end.slice(-2))-now().getDate()+1))+' / 天。仅本机计划，不转账。新目标会替换本月旧目标。</p>'
+  if(x.type==='word')body+='<label>背面 · 词义或例句<input id="aBack" maxlength="160" value="'+esc(x.back)+'"></label><small>加入本机复习，和每日题库分开。</small>'
+  body+=btn('确认记录','commit6()','solid')
+ }
+ return body+btn('先不做',"proposal6=null;go('welcome')",'line')
+}
+function setup6(){
+ return '<details><summary>首次使用 iPhone 提醒</summary><p>在「快捷指令」新建「又见提醒」，接收文本。用「拆分文本」按新行拆分快捷指令输入。分别取拆分结果的第一项（标题）和最后一项（日期时间）。用「从输入中获取日期」解析最后一项，再用「添加新提醒事项」把标题和提醒时间填入，最后加「无操作」避免返回内容。</p><small>只传标题和时间。若没跳回，核对提醒事项后在这里确认。也可直接导出日历。</small></details>'
+}
+function makeICS(rows,id){
+ const stamp=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Again//Schedule//ZH','CALSCALE:GREGORIAN']
+ rows.forEach((r,i)=>{
+  const d=new Date(r.when)
+  const title=r.title.replace(/\\/g,'\\\\').replace(/[\r\n]+/g,' ').replace(/[,;]/g,'\\$&')
+  lines.push('BEGIN:VEVENT','UID:'+id+'-'+i+'@again','DTSTAMP:'+stamp(now()),'DTSTART:'+stamp(d),'DTEND:'+stamp(new Date(+d+r.minutes*60000)),'SUMMARY:'+title,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Again','END:VALARM','END:VEVENT')
+ })
+ lines.push('END:VCALENDAR')
+ return lines.map(l=>{let out='',len=0;for(const c of l){const size=new TextEncoder().encode(c).length;if(len+size>74){out+='\r\n ';len=1}out+=c;len+=size}return out}).join('\r\n')+'\r\n'
+}
+function shortcut6(a){
+ const cb='https://tanna-qne.github.io/again/#result/'+a.id+'/'
+ const enc=encodeURIComponent
+ return 'shortcuts://x-callback-url/run-shortcut?name='+enc('又见提醒')+'&input=text&text='+enc(a.title+'\n'+a.when.replace('T',' '))+['success','error','cancel'].map(k=>'&x-'+k+'='+enc(cb+k)).join('')
+}
+function commit6(method){
+ const x=proposal6
+ if(!x||view!=='action'||!ok)return toast('请检查本机存储')
+ const a={...x,id:crypto.randomUUID(),day:date(),state:'done'}
+ let rows
+ if(a.type==='phone'){
+  const tm=val('aTime')
+  if(!tm)return toast('选一下时间')
+  if(!a.batch){a.title=val('aTitle');a.minutes=method==='ics'?Number(val('aMin')):30;a.when=tm}
+  rows=a.batch?a.batch.map(d=>({when:d.date+'T'+tm,title:d.task,minutes:d.minutes})):[a]
+  if(rows.some(r=>!r.title||/[\r\n]/.test(r.title)||!(+new Date(r.when)>+now())||!Number.isInteger(r.minutes)||r.minutes<1||r.minutes>1440))return toast('请核对标题、未来时间和时长')
+  if(rows.some(r=>(connection&&r.title.includes(connection))||/(?:app-|sk-)[a-z0-9_-]{8,}/i.test(r.title)))return toast('标题里不要放密钥')
+  if(a.batch){a.when=rows[0].when;delete a.batch}
+  a.method=method;a.state='waiting'
+  if(actions().some(v=>v.title===a.title&&v.when===a.when&&v.method===method&&['waiting','done','returned'].includes(v.state)))return toast('已有同名安排，先到「手机联动」核对')
+ }
+ if(a.type==='word'){
+  a.back=val('aBack')
+  if(!a.back)return toast('留一句词义或例句吧')
+  if(actions().some(v=>v.type==='word'&&v.title.toLowerCase()===a.title.toLowerCase()))return toast('这个词已经在复习里了')
+ }
+ if(a.type==='budget')s.actions=actions().filter(v=>v.end!==a.end)
+ actions().unshift(a)
+ if(a.type==='move')goalFor(3).history.push([a.day,'运动记录',a.title,a.id])
+ save()
+ if(!ok){location.reload();return}
+ draft='';proposal6=null;go('hub')
+ if(method==='shortcut')location.href=shortcut6(a)
+ if(method==='ics'){
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([makeICS(rows,a.id)],{type:'text/calendar;charset=utf-8'}))
+  link.download='again.ics';document.body.appendChild(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ }
+}
+function result6(id,state){
+ const a=pending6().find(v=>v.id===id)
+ if(!a)return
+ a.state=state;save();go('hub')
+}
+function remove6(id){
+ const a=actions().find(v=>v.id===id)
+ if(!a)return
+ if(a.type==='move')for(const p of allGoals())p.history=p.history.filter(r=>r[3]!==id)
+ s.actions=actions().filter(v=>v!==a);save();go('hub')
+}
+function rate6(id,yes){
+ const a=dueWord()
+ if(!a||a.id!==id)return
+ a.level=yes?Math.min(5,a.level+1):0;a.next=shift([1,2,4,7,15,30][a.level]);save();go('hub')
+}
+function hub6(){
+ const w=dueWord()
+ const row=a=>'<section class="suggest"><b>'+esc(a.title)+'</b><br><small>'+esc(a.when?.replace('T',' ')||a.day)+' · '+({waiting:'等你核对',returned:'快捷指令已返回成功',error:'快捷指令报错',cancel:'已取消',done:a.type==='word'?'下次复习 '+a.next:a.type==='budget'?'截止 '+a.end:a.type==='phone'?'已手动确认添加':'已记录'}[a.state])+'</small>'+
+ (a.state==='waiting'?'<div class="row">'+btn('我已添加',"result6('"+a.id+"','done')")+btn('没加上',"result6('"+a.id+"','cancel')")+'</div>':'')+
+ btn(a.type==='phone'?'移除本机记录':'撤销记录',"remove6('"+a.id+"')",'line')+'</section>'
+ return '<h1>手机联动</h1>'+(w?'<h2>'+esc(w.title)+'</h2><details><summary>看答案</summary><p>'+esc(w.back)+'</p>'+btn('想起来了',"rate6('"+w.id+"',true)")+btn('再练一次',"rate6('"+w.id+"',false)")+'</details>':'')+
+ '<small>在聊天里说「明晚七点提醒我学雅思」「今天做了五十个深蹲」「这个月想攒两千」或「加入复习 mitigate｜缓解」。</small>'+btn('回去聊',"go('welcome')",'line')+setup6()+
+ pending6().map(row).join('')+actions().filter(v=>v.state!=='waiting').map(row).join('')
+}
+
 function openShortcut(){
+ const hit=location.hash.match(/^#result\/([a-f0-9-]{36})\/(success|error|cancel)(?:[?&].*)?$/)
+ if(hit){
+  history.replaceState(null,'',location.pathname)
+  if(pending6().some(a=>a.id===hit[1]&&a.method==='shortcut'))return result6(hit[1],hit[2]==='success'?'returned':hit[2])
+  go('hub');toast('请回原来的又见页面核对结果');return
+ }
  const hash=location.hash
  if(hash!=='#chat'&&hash!=='#help')return go('welcome')
  history.replaceState(null,'',location.pathname+location.search)
