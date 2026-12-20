@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.dify.ai; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="又见"><meta name="theme-color" content="#f8faf7"><title>又见 · 今天</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://*.workers.dev; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="又见"><meta name="theme-color" content="#f8faf7"><title>又见 · 今天</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8faf7;color:#18352a;font:16px/1.6 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere}main{max-width:540px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 25px calc(60px + env(safe-area-inset-bottom))}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:clamp(42px,11vh,105px)}strong{color:#176448;font: bold 23px serif;letter-spacing:.14em}h1{font-size:clamp(26px,6vw,32px);font-weight:600;line-height:1.42;margin:12px 0 24px}button,summary{font:inherit;font-weight:500;color:#176448;border:none;background:none;cursor:pointer;min-height:46px;padding:10px 0;touch-action:manipulation}button:active{opacity:.65}.solid{background:#176448;border-radius:12px;color:white;width:100%;padding:14px;margin-top:20px}.row button{flex:1}header button{padding:0 12px;margin-right:-12px;font-size:22px;letter-spacing:2px}input,textarea,select{display:block;font:inherit;color:inherit;width:100%;min-width:0;border:none;border-bottom:1px solid #c7d5cb;padding:12px 0;border-radius:0;background:none;margin-bottom:18px}input:focus,textarea:focus{outline:none;border-bottom-color:#176448}input[type=date]{min-height:50px;text-align:left}textarea{min-height:96px}label,small{font-size:14px;color:#51695d}label input,label textarea{font-size:17px}p{white-space:pre-line}details{border-bottom:1px solid #dee6df;padding:6px 0}summary{list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right}details[open] summary:after{content:'−'}.note{border-left:2px solid #afcdb9;padding-left:13px;color:#426051}.line{width:100%;text-align:left;border-bottom:1px solid #dee6df;padding:15px 0}#tip{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);background:#18352a;color:white;padding:12px 18px;width:max-content;max-width:88%;border-radius:12px;pointer-events:none}#warning{color:#984125}
 body.talk header{margin-bottom:15px}.chat .row button{flex:0 0 auto;font-size:14px}.mine,.theirs{max-width:90%;white-space:pre-line;margin:13px 0}.mine{margin-left:auto;background:#e4f1e7;padding:10px 15px;border-radius:16px 16px 3px 16px}.theirs{padding:5px 0}.suggest{background:white;border:1px solid #dbe7de;padding:16px;border-radius:16px;margin:12px 0}.suggest .solid{margin-top:8px}.suggest input{margin-bottom:6px}.suggest p{margin:10px 0}#composer{display:flex;align-items:flex-end;gap:10px;position:sticky;bottom:0;background:#f8faf7;padding:12px 0;z-index:2}#msg{font-size:16px;min-height:55px;max-height:180px;margin:0;flex:1;resize:vertical;border:1px solid #b6cdbf;background:white;padding:10px 14px;border-radius:14px}#composer button{background:#176448;color:white;border-radius:14px;padding:8px 14px}.err{color:#9c412a}
@@ -510,7 +510,7 @@ function record(n){let p=project(),t=val('note');if(!t)return toast('留一句�
 const isExam=p=>p&&!p.sample&&/雅思|ielts/i.test(p.title)
 const activeDay=(p,d=date())=>p?.schedule?.find(x=>x.date===d)
 const level=['','忘了','有点难','记得','很熟']
-let busy=false, connection='', controller, activeChat, preview, err='', draft='', showSettings=false
+let workerName='',busy=false, connection='', controller, activeChat, preview, err='', draft='', showSettings=false
 function drawChat(){
  const p=activeChat
  if(!p)return ''
@@ -635,17 +635,18 @@ async function sendChat(){
  chatRender()
  const timeout=setTimeout(()=>controller.abort(),80000)
  try{
-  const data=await askDify(query,p,controller.signal)
+  const data=await askDify(query,p,controller.signal,q)
   if(!data.answer)throw Error('format')
   if(localStorage.getItem('again-mobile-v1')!==stateBefore)throw Error('stale')
   const x=validateReply(data.answer.replace(/<think>[\s\S]*?<\/think>/gi,''),p)
   p.dialog.push({role:'assistant',text:x.reply,turn:crypto.randomUUID()})
   p.dialog=p.dialog.slice(-30)
+  if(data.reset)delete p.conversation
   if(data.conversation_id)p.conversation=data.conversation_id
   if(x.plan)preview=p.pending=x.plan
   save()
  }catch(e){
-  p.dialog.pop();draft=q;err=e.name==='AbortError'?'已停止，计划未改。':({format:'返回的安排有误，计划未改。请重试。',auth:'连接无效，请核对雅思应用密钥。',stale:'计划已在其他页面改动，请刷新后重试。',limit:'请稍后重试或检查模型额度。'}[e.message]||'暂时没连上 Dify，消息已保留。')
+  p.dialog.pop();draft=q;err=e.name==='AbortError'?'已停止，计划未改。':({format:'返回的安排有误，计划未改。请重试。',auth:'请核对 AGAIN_TOKEN 和后台地址。',config:'请检查后台的 DB、AGAIN_TOKEN 和 DIFY_API_KEY。',stale:'计划已在其他页面改动，请刷新后重试。',limit:'请稍后重试或检查模型额度。'}[e.message]||'暂时没连上 Dify，消息已保留。')
  }finally{busy=false;clearTimeout(timeout);chatRender()}
 }
 function resolveChat(){
@@ -680,19 +681,24 @@ function undoChat(){
 }
 function finishDay(){const p=project(),d=activeDay(p);if(!d||d.done)return;d.done=true;p.history.push([date(),'今日练习',d.task]);save();go()}
 function settingsView(){
- return '<section class="suggest"><label>雅思应用 API Key<input type="password" id="connectKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="app-…" /></label><small>仅供本人使用。密钥只在本页内存中，直接请求 api.dify.ai，刷新后需重填。不要填写 DeepSeek 密钥。</small>'+btn('本次连接','connectChat()','solid')+(connection?btn('断开','disconnectChat()'):'')+'</section>'
+ return '<section class="suggest"><label>又见 Worker 地址<input id="workerURL" type="url" autocapitalize="off" spellcheck="false" value="'+esc(workerName||localStorage.getItem('again-worker-v1')||'')+'" placeholder="https://again-core.你的子域.workers.dev"></label><label>私人口令 AGAIN_TOKEN<input type="password" id="connectKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><small>只填自己 Cloudflare 的地址。口令仅本页使用。聊天和计划上下文会经后台发送到 Dify。发送「记住：偏好」保存云端笔记，后续聊天会带上它。支持「查看记忆」「清空记忆」。</small>'+btn('本次连接','connectChat()','solid')+(connection?btn('断开','disconnectChat()'):'')+'</section>'
 }
 function connectChat(){
  const key=val('connectKey')
- if(!/^app-[A-Za-z0-9_-]{8,}$/.test(key))return toast('请用 Dify 应用的 app- 密钥')
+ const url=val('workerURL').replace(/^https:\/\//i,'').replace(/\/$/,'').toLowerCase()
+ if(!/^again-core\.[a-z0-9-]{1,63}\.workers\.dev$/.test(url))return toast('请复制 again-core 的 workers.dev 地址')
+ if(!/^[!-~]{20,256}$/.test(key)||/^(app-|sk-)/i.test(key))return toast('请填自己的 AGAIN_TOKEN，别填 API 密钥')
+ workerName='https://'+url
+ if(ok)localStorage.setItem('again-worker-v1',workerName)
  draft=val('msg');connection=key;showSettings=false;err='';chatRender()
 }
 function disconnectChat(){cancelChat();draft=val('msg');connection='';showSettings=false;chatRender()}
-async function askDify(query,p,signal){
+async function askDify(query,p,signal,message){
  const user=p.difyUser??=crypto.randomUUID()
- const res=await fetch('https://api.dify.ai/v1/chat-messages',{method:'POST',signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+connection,'Content-Type':'application/json'},body:JSON.stringify({inputs:{},query,user,conversation_id:p.conversation||'',response_mode:'blocking'})})
+ const res=await fetch(workerName+'/chat',{method:'POST',signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+connection,'Content-Type':'application/json'},body:JSON.stringify({inputs:{},query,message,user,conversation_id:p.conversation||'',response_mode:'blocking'})})
  if(!res.ok){
-  if(res.status===404&&p.conversation){delete p.conversation;return askDify(query,p,signal)}
+  if(res.status===404&&p.conversation){delete p.conversation;return askDify(query,p,signal,message)}
+  if([424,503].includes(res.status))throw Error('config')
   throw Error([401,403].includes(res.status)?'auth':res.status===429?'limit':'service')
  }
  return res.json()
