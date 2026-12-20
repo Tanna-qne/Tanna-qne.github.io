@@ -12,9 +12,9 @@ export default {
   const fail = status => out({error:status},status)
   const url = new URL(req.url)
   if(req.headers.has('Origin') && req.headers.get('Origin') !== origin) return fail(403)
-  if(req.method==='GET' && url.pathname==='/') return out({service:'again-core',version:2})
+  if(req.method==='GET' && url.pathname==='/') return out({service:'again-core',version:3})
   const keyName=new Map([['/chat','DIFY_API_KEY'],['/chat/finance','DIFY_FINANCE_KEY'],['/chat/leed','DIFY_LEED_KEY'],['/chat/fitness','DIFY_FITNESS_KEY']]).get(url.pathname)
-  if(!keyName) return fail(404)
+  if(!keyName && url.pathname!=="/check") return fail(404)
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers})
   if(req.method!=='POST') return fail(405)
   if(!env.AGAIN_TOKEN || env.AGAIN_TOKEN.length<20 || !env.DB) return fail(503)
@@ -23,6 +23,25 @@ export default {
   const actual=enc.encode(req.headers.get('Authorization')||'')
   if(actual.length!==expected.length || !crypto.subtle.timingSafeEqual(actual,expected)) return fail(401)
   if(!req.headers.get('content-type')?.startsWith('application/json')) return fail(415)
+  if(url.pathname==='/check'){
+   const apps=[['DIFY_API_KEY','又见 · 雅思'],['DIFY_FINANCE_KEY','又见 · 金融入门'],['DIFY_LEED_KEY','又见 · LEED GA'],['DIFY_FITNESS_KEY','又见 · 体能 500']]
+   const normalize=s=>s.replace(/[\s·]/g,'').toLowerCase()
+   const checks=await Promise.all(apps.map(async ([key,label])=>{
+    const token=env[key]?.trim()
+    if(!token)return 'missing'
+    try{
+     const res=await fetch('https://api.dify.ai/v1/info',{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(9000)})
+     if(res.status===401||res.status===403)return 'denied'
+     if(!res.ok)return 'unknown'
+     const info=await res.json()
+     if(!info.name)return 'unknown'
+     return normalize(info.name)===normalize(label)?'ok':'mismatch'
+    }catch{return 'unknown'}
+   }))
+   let memory=false
+   try{memory=(await env.DB.prepare('SELECT 1 AS ready').first()).ready===1}catch{}
+   return out({checks,memory})
+  }
   const data=await req.json().catch(()=>null)
   if(!data || typeof data.query!=='string'||data.query.length>32000 || !uuid.test(data.user) ||
     (data.conversation_id && !uuid.test(data.conversation_id))) return fail(400)
