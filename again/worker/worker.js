@@ -13,6 +13,15 @@ export default {
   const url = new URL(req.url)
   if(req.headers.has('Origin') && req.headers.get('Origin') !== origin) return fail(403)
   if(req.method==='GET' && url.pathname==='/') return out({service:'again-core',version:3})
+  if(req.method==='GET'&&url.pathname==='/network-check'){
+   const result=await Promise.all(['error','manual'].map(async redirect=>{
+    try{
+     const res=await fetch('https://api.dify.ai/v1/info',{redirect,signal:AbortSignal.timeout(7500)})
+     return [redirect,res.status,res.headers.get('content-type')?.split(';')[0]]
+    }catch(e){return [redirect,e.name,String(e.message).slice(0,100)]}
+   }))
+   return out({result})
+  }
   const keyName=new Map([['/chat','DIFY_API_KEY'],['/chat/finance','DIFY_FINANCE_KEY'],['/chat/leed','DIFY_LEED_KEY'],['/chat/fitness','DIFY_FITNESS_KEY']]).get(url.pathname)
   if(!keyName && url.pathname!=="/check") return fail(404)
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers})
