@@ -664,7 +664,7 @@ async function sendChat(){
   if(x.plan)preview=p.pending=x.plan
   save()
  }catch(e){
-  p.dialog.pop();draft=q;err=e.name==='AbortError'?'已停止，计划未改。':({format:'返回的安排有误，计划未改。请重试。',auth:'请核对 AGAIN_TOKEN 和后台地址。',route:'这个目标的后台还没接通，消息已保留。',config:'请检查后台的 DB、AGAIN_TOKEN 和 DIFY_API_KEY。',stale:'计划已在其他页面改动，请刷新后重试。',limit:'请稍后重试或检查模型额度。'}[e.message]||'暂时没连上 Dify，消息已保留。')
+  p.dialog.pop();draft=q;err=e.name==='AbortError'?'已停止，计划未改。':({format:'返回的安排有误，计划未改。请重试。',auth:'请核对 AGAIN_TOKEN 和后台地址。',route:'这个目标的后台还没接通，消息已保留。',config:'请检查后台 DB 绑定和 AGAIN_TOKEN。',missing:'后台还没配置'+tracks[kind(p)]+'密钥，消息已保留。',invalid:'请检查'+tracks[kind(p)]+'的 Dify 密钥是否有效。',stale:'计划已在其他页面改动，请刷新后重试。',limit:'请稍后重试或检查模型额度。'}[e.message]||'暂时没连上 Dify，消息已保留。')
  }finally{busy=false;clearTimeout(timeout);chatRender()}
 }
 function resolveChat(){
@@ -718,7 +718,8 @@ async function askDify(query,p,signal,message){
  if(!res.ok){
   if(res.status===404&&p.conversation)return askDify(query,{...p,conversation:''},signal,message)
   if(res.status===404&&kind(p)>0)throw Error('route')
-  if([424,503].includes(res.status))throw Error('config')
+  if(res.status===424)throw Error((await res.json().catch(()=>null))?.error==='missing_key'?'missing':'invalid')
+  if(res.status===503)throw Error('config')
   throw Error([401,403].includes(res.status)?'auth':res.status===429?'limit':'service')
  }
  return res.json()
