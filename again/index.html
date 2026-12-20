@@ -510,6 +510,7 @@ function record(n){let p=project(),t=val('note');if(!t)return toast('留一句�
 const isExam=p=>p&&!p.sample&&/雅思|ielts/i.test(p.title)
 const activeDay=(p,d=date())=>p?.schedule?.find(x=>x.date===d)
 const level=['','忘了','有点难','记得','很熟']
+let checkText='',checkId=0
 let workerName='',busy=false, connection='', controller, activeChat, preview, err='', draft='', showSettings=false
 function drawChat(){
  const p=activeChat
@@ -518,7 +519,7 @@ function drawChat(){
  const proposal=preview&&!busy?'<section class="suggest"><b>待调整</b><small> · '+(preview.due!==p.due?(p.due?'截止日从 '+esc(p.due)+' 改为 ':'截止日 ')+preview.due:'截止日不变')+'</small>'+scheduleList(preview.schedule)+btn(p.due&&preview.due!==p.due?'确认改期并采用':'采用调整','applyChat()','solid')+btn('放弃这版','discardProposal()')+'</section>':''
  return '<div class="chat"><div class="row"><b>'+esc(p.title)+'</b>'+btn(connection?'连接设置':'连接 Dify','toggleConnection()')+'</div>'+
  (!connection?btn('先试一句 · 本机练习','startHelp(activeChat)','line'):'')+
- (showSettings?settingsView():'')+
+ (showSettings?settingsView():'')+ (connection?'<small role="status" id="checkStatus">'+esc(checkText)+'</small>':'')+
  '<div id="thread" aria-live="polite">'+(lines||'<div class="theirs">今天有什么变化？</div>')+proposal+(busy?'<small>正在和 Dify 核对计划…</small>':'')+(err?'<p class="err">'+esc(err)+'</p>':'')+'</div>'+
  (!busy&&!preview&&p.dialog?.at(-1)?.role==='assistant'&&!p.resolved?.includes(p.dialog.at(-1).turn)&&p.dialog.at(-1).turn?btn('这一点聊通了','resolveChat()','line'):'')+
  '<form id="composer" onsubmit="sendChat();return false"><textarea rows="2" id="msg" aria-label="和陪练聊天" maxlength="1200" placeholder="比如，这周加班，每天只能学十分钟" '+(busy?'disabled':'')+'>'+esc(draft)+'</textarea>'+(busy?btn('取消','cancelChat()'):'<button type="submit">发送</button>')+'</form>'+
@@ -700,7 +701,7 @@ function undoChat(){
 }
 function finishDay(){const p=project(),d=activeDay(p);if(!d||d.done)return;d.done=true;p.history.push([date(),'今日练习',d.task]);save();go()}
 function settingsView(){
- return '<section class="suggest"><label>又见 Worker 地址<input id="workerURL" type="url" autocapitalize="off" spellcheck="false" value="'+esc(workerName||localStorage.getItem('again-worker-v1')||'')+'" placeholder="https://again-core.你的子域.workers.dev"></label><label>私人口令 AGAIN_TOKEN<input type="password" id="connectKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><small>只填自己 Cloudflare 的地址。口令仅本页使用。聊天和计划上下文会经后台发送到 Dify。发送「记住：偏好」保存云端笔记，后续聊天会带上它。支持「查看记忆」「清空记忆」。</small>'+btn('本次连接','connectChat()','solid')+(connection?btn('断开','disconnectChat()'):'')+'</section>'
+ return '<section class="suggest"><label>又见 Worker 地址<input id="workerURL" type="url" autocapitalize="off" spellcheck="false" value="'+esc(workerName||localStorage.getItem('again-worker-v1')||'')+'" placeholder="https://again-core.你的子域.workers.dev"></label><label>私人口令 AGAIN_TOKEN<input type="password" id="connectKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><small>只填自己 Cloudflare 的地址。口令仅本页使用。聊天和计划上下文会经后台发送到 Dify。发送「记住：偏好」保存云端笔记，后续聊天会带上它。支持「查看记忆」「清空记忆」。</small>'+btn('连接并检查','connectChat()','solid')+(connection?btn('断开','disconnectChat()'):'')+'</section>'
 }
 function connectChat(){
  const key=val('connectKey')
@@ -709,9 +710,29 @@ function connectChat(){
  if(!/^[!-~]{20,256}$/.test(key)||/^(app-|sk-)/i.test(key))return toast('请填自己的 AGAIN_TOKEN，别填 API 密钥')
  workerName='https://'+url
  if(ok)localStorage.setItem('again-worker-v1',workerName)
- draft=val('msg');connection=key;showSettings=false;err='';chatRender()
+ draft=val('msg');connection=key;showSettings=false;err='';checkText='正在核对四个应用…';chatRender()
+ return checkApps(++checkId)
 }
-function disconnectChat(){cancelChat();draft=val('msg');connection='';showSettings=false;chatRender()}
+async function checkApps(id){
+ let text
+ try{
+  const res=await fetch(workerName+'/check',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+connection,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(14000)})
+  if(res.status===401)text='口令不匹配，请在连接设置里重新输入。'
+  else if(res.status===503)text='请核对后台口令和 DB 绑定。'
+  else if(!res.ok)text='暂时无法自检，可以直接试聊。'
+  else{
+   const {checks,memory}=await res.json()
+   const reasons={missing:'未配置',mismatch:'密钥对应其他应用',denied:'访问被拒',unknown:'未确认'}
+   const issues=tracks.map((name,k)=>checks[k]==='ok'?'':name+' '+(reasons[checks[k]]||'未确认')).filter(Boolean)
+   text=(issues.length?issues.join(' · '):'四个应用已核对')+(memory?' · 记忆库可读':' · 记忆库未确认')
+  }
+ }catch{text='自检未完成，请核对地址或网络。'}
+ if(id!==checkId||!connection)return
+ checkText=text
+ const status=$('checkStatus')
+ if(status)status.textContent=text
+}
+function disconnectChat(){checkId++;checkText='';cancelChat();draft=val('msg');connection='';showSettings=false;chatRender()}
 async function askDify(query,p,signal,message){
  const user=p.difyUser??=crypto.randomUUID()
  const res=await fetch(workerName+['/chat','/chat/finance','/chat/leed','/chat/fitness'][kind(p)],{method:'POST',signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+connection,'Content-Type':'application/json'},body:JSON.stringify({inputs:{},query,message,user,conversation_id:p.conversation||'',response_mode:'blocking'})})
