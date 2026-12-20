@@ -1,5 +1,5 @@
-const key="again-think-ielts-v4",home=self.registration.scope
-const assets=["./","./study.css?v=4","./study.js?v=4","./app.webmanifest","./daily.json"]
+const key="again-think-ielts-v5",home=self.registration.scope
+const assets=["./","./study.css?v=4","./study.js?v=5","./app.webmanifest","./daily.json"]
 self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets.map(a=>new Request(new URL(a,home),{cache:"reload"})))).then(()=>self.skipWaiting())))
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()))
 self.addEventListener("fetch",e=>{
