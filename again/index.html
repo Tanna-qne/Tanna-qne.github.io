@@ -660,6 +660,7 @@ async function sendChat(){
   const x=validateReply(data.answer.replace(/<think>[\s\S]*?<\/think>/gi,''),p)
   p.dialog.push({role:'assistant',text:x.reply,turn:crypto.randomUUID()})
   p.dialog=p.dialog.slice(-30)
+  if(data.conversation_id&&!checkText.startsWith('四个应用已核对')){checkId++;checkText=tracks[track]+'已收到回复'}
   if(data.reset)for(const item of [...s.projects,s.examDraft,...Object.values(s.chatDrafts||{})]){if(item)delete item.conversation}
   if(data.conversation_id)p.conversation=data.conversation_id
   if(x.plan)preview=p.pending=x.plan
@@ -722,8 +723,8 @@ async function checkApps(id){
   else if(!res.ok)text='暂时无法自检，可以直接试聊。'
   else{
    const {checks,memory}=await res.json()
-   const reasons={missing:'未配置',mismatch:'密钥对应其他应用',denied:'访问被拒',unknown:'未确认'}
-   const issues=tracks.map((name,k)=>checks[k]==='ok'?'':name+' '+(reasons[checks[k]]||'未确认')).filter(Boolean)
+   const reasons={missing:'未配置',mismatch:'密钥对应其他应用',denied:'访问被拒',unknown:'未确认',timeout:'检查超时'}
+   const issues=tracks.map((name,k)=>checks[k]==='ok'?'':name+' '+(reasons[checks[k]]||(/^http_\d{3}$/.test(checks[k])?'接口返回 '+checks[k].slice(5):'未确认'))).filter(Boolean)
    text=(issues.length?issues.join(' · '):'四个应用已核对')+(memory?' · 记忆库可读':' · 记忆库未确认')
   }
  }catch{text='自检未完成，请核对地址或网络。'}
