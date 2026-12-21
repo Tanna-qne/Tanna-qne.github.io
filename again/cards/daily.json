@@ -40,5 +40,11 @@
 ["In absolute terms, the city gained more residents than any of its neighbours.","in absolute terms · 按绝对数看","The smaller grant rose by a higher percentage but by less in absolute terms."],
 ["Demand for evening classes grew faster than the number of places available.","grow faster than · 增长快于","If wages grow faster than rents, housing may become more affordable."],
 ["A narrower gap doesn’t necessarily mean the lower-ranked schools have improved.","a narrower gap · 更小的差距","There’s a much narrower gap between the two fares if you book a week ahead."],
-["A library recorded 10,000 loans last year and 15,000 this year. E-books accounted for 30% of loans last year and 24% this year. Did people borrow fewer e-books?","先算两年册次，再对比份额","No, e-book loans rose from 3,000 to 3,600. Their share fell by six percentage points because total borrowing grew faster."]]}
+["A library recorded 10,000 loans last year and 15,000 this year. E-books accounted for 30% of loans last year and 24% this year. Did people borrow fewer e-books?","先算两年册次，再对比份额","No, e-book loans rose from 3,000 to 3,600. Their share fell by six percentage points because total borrowing grew faster."]]},
+{"id":"2026-12-25","name":"均值与中位数","cards":[
+["Two long delays on Friday pushed up the average waiting time for the whole week.","push up the average · 拉高平均值","That one expensive meal pushed up the average cost of eating out on our trip."],
+["The median starting salary for graduates stood at £28,000.","the median … stood at · 中位数为","The median age of first-time buyers stood at 34 in 2025."],
+["The mean is more sensitive to extreme values than the median is.","be sensitive to · 易受…影响","Demand for air travel is particularly sensitive to changes in household income."],
+["A busy Saturday afternoon isn’t necessarily representative of a typical day at the café.","be representative of · 能代表","Rural households accounted for just 2% of the sample, so the results may not be representative of the population as a whole."],
+["Five rooms rent for £400, £450, £500, £550 and £600 a month. If only the highest rent rises, from £600 to £900, how do the mean and median change?","总增量除以五，再看中间值","The mean rises by £60 to £560 because the total goes up by £300 across five rooms. The median stays at £500 because the middle rent hasn’t changed."]]}
 ]
