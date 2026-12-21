@@ -232,6 +232,7 @@ function helpView(){
 }
 function revealHelp(){if($('helpFeedback'))$('helpFeedback').hidden=false}
 function nextHelp(){
+ event11(trial.p,1)
  const t=trial,h=t.p.help??={days:[],wins:{}}
  ;(h.rejected??={})[t.reason]=t.mode
  if(h.wins[t.reason]?.mode===t.mode){
@@ -245,6 +246,7 @@ function nextHelp(){
 }
 function finishHelp(helped){
  const {p,reason,mode}=trial, h=p.help??={days:[],wins:{}}
+ if(helped)event11(p,0)
  if(helped){h.wins[reason]={mode,day:date()};if(h.rejected)delete h.rejected[reason]}
  h.days=h.days.filter(x=>x.date!==date()).slice(-6)
  h.days.push({date:date(),task:taskOf(p),reason,mode,cardId:trial.card?.id,result:helped?'helped':'stopped'})
@@ -359,6 +361,7 @@ function finishPocket(explicit){
  if(f.day!==date()||(f.k>=0&&j.cursor[f.k]%lessons[f.k].length!==f.step))return go()
  const note=explicit??val('takeaway')
  if(/(?:app-|sk-)[a-z0-9_-]{8,}/i.test(note))return toast('请删去密钥')
+ if(f.k>=0)event11(f.k,2)
  j.logs.push({day:date(),k:f.k,q:f.q,note,specific:f.specific,goal:f.linked?s.current:null})
  j.logs=j.logs.slice(-80);if(!f.specific&&f.k>=0)j.cursor[f.k]++;j.extra=false
  j.choice={day:date(),k:f.k};replyDraft='';save();go()
@@ -487,7 +490,7 @@ function forgetCue(k){
 }
 function changeStyle(key){
  const c=companion()
- if(key==='muted'){c.muted=!c.muted;delete c.prompt}
+ if(key==='muted'){c.muted=!c.muted;seq11++;remote11={};delete c.prompt}
  else if(key in styles){const v=c.prefs[key];if(v===1)delete c.prefs[key];else c.prefs[key]=v===0?1:0}
  save();go('preferences')
 }
@@ -634,7 +637,7 @@ function drawChat(){
  if(!p)return ''
  const lines=timeline(p).map(m=>'<div class="'+(m.role==='user'?'mine':'theirs')+'">'+esc(m.text)+'</div>').join('')
  const proposal=preview&&!busy?'<section class="suggest"><b>'+esc(p.title)+' · 待调整</b><small> · '+(preview.due!==p.due?(p.due?'截止日从 '+esc(p.due)+' 改为 ':'截止日 ')+preview.due:'截止日不变')+'</small>'+scheduleList(preview.schedule)+btn(p.due&&preview.due!==p.due?'确认改期并采用':'采用调整','applyChat()','solid')+btn('放弃这版','discardProposal()')+'</section>':''
- return '<div class="chat"><details><summary>聊天设置</summary><div class="row">'+btn('相处方式',"openPrefs()")+memoryPanel9()+btn(connection?'连接设置':'连接又见','toggleConnection()')+'</div></details>'+
+ return '<div class="chat"><details><summary>聊天设置</summary><div class="row">'+btn('相处方式',"openPrefs()")+memoryPanel9()+btn(connection?'连接设置':'连接又见','toggleConnection()')+'</div>'+panel11()+'</details>'+
  
  (showSettings?settingsView():'')+ (connection?'<small role="status" id="checkStatus" '+(showSettings||!checkText.startsWith('四个应用已核对')?'':'hidden')+'> '+esc(checkText)+'</small>':'')+
  '<div id="thread" aria-live="polite">'+(lines||'<div class="theirs">我在。</div>')+proposal+inline7()+(note8?'<div class="theirs">'+esc(note8)+'</div>':'')+'<small id="back7" role="status"></small>'+(busy?'<small>想一下…</small>':'')+(err?'<p class="err">'+esc(err)+'</p>':'')+'</div>'+
@@ -665,6 +668,7 @@ function chatStart(k=s.lastChat??0){
  const target=goalFor(k)
  if(activeChat!==target)draft=''
  activeChat=target;s.lastChat=kind(target)
+ if(remote11[k]?.day!==bj11())sync11(k)
  preview=activeChat.pending||null;err='';showSettings=false;go('chat')
 }
 function chatRender(){if(view==='chat')go('chat')}
@@ -750,6 +754,9 @@ async function sendChat(){
  if(/[a-f0-9]{64}/i.test(q)||(connection&&q.includes(connection))||/(?:app-|sk-)[a-z0-9_-]{12,}/i.test(q))return toast('不要在对话里发送密钥')
  draft=q
  note8=''
+ if(/^(?:查看|看看|帮我)?(?:七天|这周|本周|最近的|一周)?复盘[。？?]?$/.test(q)){
+  draft='';note8=report11(kind(p));err='';chatRender();return
+ }
  const command9=memoryCommand9(q)
  if(!connection&&command9){
   note8=recallText9(p)+'\n连接 Gemma 后可查看或保存云端笔记。'
@@ -761,7 +768,7 @@ async function sendChat(){
   try{
    const data=await request8({text:command9,turns:[],context:''},connection,controller.signal)
    if(!data.command)throw Error()
-   note8=(command9==='查看记忆'?recallText9(p)+'\n\n云端 · 各目标共用，最多 8 条\n':'')+data.answer
+   note8=(command9==='查看记忆'?recallText9(p)+'\n\n云端 · 各目标共用，最多 '+(engine11?64:8)+' 条\n':'')+data.answer
    if(data.reset){
     for(const g of allGoals())for(const m of g.dialog||[])delete m.gemma8
     save()
@@ -778,6 +785,7 @@ async function sendChat(){
  }
  const track=!quiet7(q)&&(/加入复习|记单词|复习词|[a-zA-Z]{3,}.{0,10}(这个词|又忘了|什么意思)/.test(q)||capture7(q,p))?0:routeChat(q,kind(p))
  if(track!==kind(p)){
+  if(remote11[track]?.day!==bj11())sync11(track)
   p=activeChat=goalFor(track);preview=p.pending||null;err='';s.lastChat=track
  }
  if((/^(我|这点|终于|现在|已经|这下|这次|这回|哦|啊|原来|[，, ])*(想通|懂|弄懂|搞懂|明白)了[呀啊啦。！!]*$/.test(q)||(linked()&&lastLesson10(p)&&/^(?:这招|这个例子|这样讲|这么讲|这个方法|这次)?(?:很|真|确实)?(?:有用|有帮助|讲明白了|听懂了)[啊呀。！!]*$/.test(q)))&&!preview&&p.dialog?.at(-1)?.turn&&!p.resolved?.includes(p.dialog.at(-1).turn)){
@@ -873,6 +881,7 @@ function applyChat(){
  if(p===s.examDraft){p.steps=['雅思练习'];s.current=s.projects.push(p)-1;delete s.examDraft}
  else if(p===s.chatDrafts?.[kind(p)]){p.steps=[p.title+'练习'];s.current=s.projects.push(p)-1;delete s.chatDrafts[kind(p)]}
  else s.current=s.projects.indexOf(p)
+ event11(p,3)
  p.history.push([date(),'计划调整',preview.schedule.map(x=>x.date.slice(5)+' '+x.task).join('\n')])
  preview=null;resetFocus();save();go();toast('已调整，原阶段进度保留。')
 }
@@ -882,12 +891,12 @@ function undoChat(){
  p.due=p.undoPlan.due;p.schedule=p.undoPlan.schedule;delete p.undoPlan;delete p.pending
  p.history.push([date(),'撤销','恢复调整前的安排']);preview=null;resetFocus();save();go()
 }
-function finishDay(){const p=project(),d=activeDay(p);if(!d||d.done)return;d.done=true;p.history.push([date(),'今日练习',d.task]);save();go()}
+function finishDay(){const p=project(),d=activeDay(p);if(!d||d.done)return;d.done=true;event11(p,2);p.history.push([date(),'今日练习',d.task]);save();go()}
 const gemmaURL='https://phone.377280.xyz'
 const linked=()=>workerName===gemmaURL&&!!connection
 let note8=''
 function settingsView(){
- return '<section class="suggest"><label>Gemma · 主控口令 OWNER<input type="password" id="owner8" autocomplete="off" spellcheck="false"></label><small>口令仅本页使用。聊天记录保存在本机。仅向你的 Worker 发送本目标最近三轮 Gemma 对话、偏好、按本机反馈选出的讲法建议、两周内未解决的 Gemma 卡点、最近收下的四个 Gemma 词条、近期安排、复习统计及本次消息，模型也会参考你主动保存的云端笔记。</small>'+btn('连接 Gemma','connect8()','solid')+(connection?btn('断开','disconnectChat()'):'')+'<details><summary>Dify 设置</summary>'+difySettings()+'</details></section>'
+ return '<section class="suggest"><label>Gemma · 主控口令 OWNER<input type="password" id="owner8" autocomplete="off" spellcheck="false"></label><small>口令仅本页使用。聊天记录保存在本机。仅向你的 Worker 发送本目标最近三轮 Gemma 对话、偏好、按本机反馈选出的讲法建议、两周内未解决的 Gemma 卡点、最近收下的四个 Gemma 词条、近期安排、复习统计、相关复盘和本次消息。云端会参考主动保存的笔记。新版后台用 Qwen 检索笔记、处理复杂规划和分析，日常聊天用 Gemma。</small>'+btn('连接 Gemma','connect8()','solid')+(connection?btn('断开','disconnectChat()'):'')+'<details><summary>Dify 设置</summary>'+difySettings()+'</details></section>'
 }
 async function request8(payload,key,signal){
  const res=await fetch(gemmaURL+'/again',{method:'POST',signal,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -904,7 +913,8 @@ async function connect8(){
   const data=await request8({check:true},key,AbortSignal.timeout(15000))
   if(id!==checkId||busy||view!=='chat'||!showSettings)return
   if(data.ready!==true)throw Error()
-  workerName=gemmaURL;connection=key;showSettings=false;err='';checkText='Gemma · 已连接';draft=val('msg');chatRender()
+  seq11++;remote11={};engine11=data.version===4
+  workerName=gemmaURL;connection=key;showSettings=false;err='';checkText=engine11?'Gemma · 按需使用 Qwen':'Gemma · 已连接';sync11(kind(activeChat));draft=val('msg');chatRender()
  }catch(e){if(id===checkId)toast(e.hint||'连接失败，请检查联动版 Worker。')}
 }
 // Use the same four methods as the practice screen. Learn only from explicit feedback.
@@ -944,6 +954,7 @@ function advice10(p,q,stats){
 }
 function record10(p,lesson,yes){
  if(!lesson||companion().muted)return
+ event11(p,yes?0:1)
  const {reason:r,mode:m}=lesson
  const h=p.help??={days:[],wins:{}}
  if(yes){
@@ -989,6 +1000,80 @@ function recallText9(p){
  const r=recall9(p)
  return ['本机 · '+p.title,'相处方式：'+(r.偏好.join('、')||'随情况'),...methods10(p),r.尚未解决?'上次卡在：'+r.尚未解决.join(' · '):'',r.最近收下的词.length?'收过的词：'+r.最近收下的词.join('、'):'','可在「相处方式」修改偏好或取消跟进。'].filter(Boolean).join('\n')
 }
+// Counts only. A day rolls over at midnight in Beijing, independent of browser time zone.
+let engine11=false,remote11={},seq11=0,queue11=Promise.resolve()
+function bj11(offset=0){return new Date(Date.now()+28800000+offset*day).toISOString().slice(0,10)}
+function local11(k,includeToday=false){
+ const totals=[0,0,0,0]
+ for(const [d,counts] of Object.entries(s.review11?.[k]||{})){
+  if(d<bj11(includeToday?-6:-7)||d>bj11(includeToday?0:-1))continue
+  counts.forEach((x,i)=>totals[i]+=x)
+ }
+ const [good,retry,done,changed]=totals
+ if(!totals.some(Boolean))return ''
+ const tip=retry>=2&&retry>good?'下次先问清卡在哪一步，再换个例子。':changed>=2?'下次排计划前先确认空闲时间。':good?'下次遇到类似难点，先试有用的讲法。':'从做完的那一步接着来。'
+ return '七天内确认有用 '+good+' 次，换讲法 '+retry+' 次，完成记录 '+done+' 条，调整计划 '+changed+' 次。'+tip
+}
+function yesterday11(k){
+ if(companion().muted)return ''
+ const r=remote11[k]
+ return local11(k)||(s.cloud11&&r?.day===bj11()?r.text:'')
+}
+function event11(p,i){
+ const k=typeof p==='number'?p:kind(p)
+ if(k<0||companion().muted)return
+ const days=((s.review11??={})[k]??={})
+ for(const d in days)if(d<bj11(-7))delete days[d]
+ const counts=days[bj11()]??=[0,0,0,0]
+ counts[i]=Math.min(999,counts[i]+1)
+ sync11(k)
+}
+function sync11(k){
+ if(!linked()||!engine11||!s.cloud11||companion().muted||k<0)return
+ const version=seq11,day=bj11()
+ const counts=[...(s.review11?.[k]?.[day]||[0,0,0,0])]
+ queue11=queue11.then(async()=>{
+  if(seq11!==version||!linked()||!s.cloud11||companion().muted||bj11()!==day)return
+  try{
+   const res=await request8({feedback:{goal:k,counts,day}},connection,AbortSignal.timeout(8000))
+   if(version===seq11&&s.cloud11)remote11[k]={day,text:typeof res.summary==='string'?res.summary.slice(0,200):''}
+  }catch{if(version===seq11)remote11[k]={day,text:'',failed:true}}
+ })
+}
+function report11(k){
+ const r=remote11[k],local=local11(k,true)
+ return [tracks[k]+' · 本机含今天',local||'这七天没有新反馈，不用补记录。',s.cloud11&&engine11&&r?.day===bj11()?(r.failed?'同步失败，保留本机记录。':r.text?'云端截至昨天 · '+r.text:'云端暂无昨日复盘。'):'','休息、没打开和没回复都不算失败。'].filter(Boolean).join('\n')
+}
+function panel11(){
+ if(busy)return ''
+ const k=kind(activeChat)
+ return '<details><summary>七天复盘</summary><p style="white-space:pre-wrap">'+esc(report11(k))+'</p><small>按北京时间滚动统计操作次数，撤销不扣次数。'+(companion().muted?'跟进已暂停，不再新增或同步。':'默认只在本机，次日聊天按需参考。')+'</small>'+
+ (linked()&&engine11?'<small>可选同步从今天开始的目标编号和四项次数，不含对话。多设备同日同目标取各项最大值。关闭后停止本机同步。</small>'+btn(s.cloud11?'停止同步':'开启次数同步','toggle11()')+
+ '<details><summary>管理云端复盘</summary>'+btn('停止同步并删除所有目标的云端复盘','erase11()')+'</details>':'')+
+ (s.review11?.[k]?btn('清除本目标本机复盘','clear11()'):'')+'</details>'
+}
+function toggle11(){
+ if(!linked()||!engine11||busy)return
+ draft=val('msg');seq11++;remote11={};s.cloud11=!s.cloud11;save()
+ if(s.cloud11)sync11(kind(activeChat))
+ note8=s.cloud11?'已开启次数同步。':'已停止本机同步。';chatRender()
+}
+function clear11(){
+ draft=val('msg');delete s.review11[kind(activeChat)];save()
+ note8='已清除本目标的本机复盘，聊天和练习记录保留。';chatRender()
+}
+async function erase11(){
+ if(!linked()||!engine11||busy)return
+ draft=val('msg');busy=true;seq11++;remote11={};s.cloud11=false;save();chatRender()
+ try{
+  await queue11
+  const r=await request8({feedback:'erase'},connection,AbortSignal.timeout(12000))
+  if(!r.erased)throw Error()
+  note8='已清除云端复盘。本机数据和云端笔记保留。'
+ }catch{note8='本机同步已停，云端清除未确认。'}
+ finally{busy=false;chatRender()}
+}
+
 function memoryPanel9(){
  if(!linked()||busy)return ''
  return btn('查看记忆','inspect9()')+btn('记住一句','compose9()')+(methods10(activeChat).length?btn('清除方法偏好','clearMethods10()'):'')+(activeChat?.words9?.length?btn('清除收词摘要','clearWords9()'):'')
@@ -1028,7 +1113,7 @@ function payload8(p,stats,text,tip=advice10(p,text,stats)){
   const a=history[i],u=history[i-1]
   if(a.gemma8&&u.role==='user'&&a.role==='assistant')turns.push(['['+date(new Date(u.at))+'] '+u.text.slice(0,500),a.text.slice(0,500)])
  }
- const context=JSON.stringify({记忆:recall9(p,text),讲法:tip?.hint,使用说明:'用户现在说的优先。只在相关时自然接上，不复述资料。卡点可能已解决，收词不代表学会。只想倾诉时不派任务。明确每天练习就不要自行改成休息。',today:date(),pendingDeadline:preview?.due||null,goal:p.title.slice(0,120),deadline:p.due||null,dates:Array.from({length:7},(_,i)=>shift(i)),current:(preview?.schedule||p.schedule||[]).filter(d=>d.date>=date()&&d.date<=shift(6)).slice(0,7).map(d=>[d.date,d.minutes,d.cards,d.task.slice(0,120),!!d.done]),dueCards:stats.due,reviewedToday:stats.today})
+ const context=JSON.stringify({记忆:recall9(p,text),昨日复盘:!quiet7(text)&&/计划|安排|复习|卡在|没懂|继续|上次|今天学|怎么学/.test(text)?yesterday11(kind(p))||undefined:undefined,讲法:tip?.hint,使用说明:'用户现在说的优先。只在相关时自然接上，不复述资料。卡点可能已解决，收词不代表学会。只想倾诉时不派任务。明确每天练习就不要自行改成休息。',today:date(),pendingDeadline:preview?.due||null,goal:p.title.slice(0,120),deadline:p.due||null,dates:Array.from({length:7},(_,i)=>shift(i)),current:(preview?.schedule||p.schedule||[]).filter(d=>d.date>=date()&&d.date<=shift(6)).slice(0,7).map(d=>[d.date,d.minutes,d.cards,d.task.slice(0,120),!!d.done]),dueCards:stats.due,reviewedToday:stats.today})
  return {text,turns:turns.slice(-3),context}
 }
 function interpret8(data,p,q,stats){
@@ -1071,7 +1156,7 @@ function connectChat(){
  const url=val('workerURL').replace(/^https:\/\//i,'').replace(/\/$/,'').toLowerCase()
  if(!/^again-core\.[a-z0-9-]{1,63}\.workers\.dev$/.test(url))return toast('请复制 again-core 的 workers.dev 地址')
  if(!/^[!-~]{20,256}$/.test(key)||/^(app-|sk-)/i.test(key))return toast('请填自己的 AGAIN_TOKEN，别填 API 密钥')
- workerName='https://'+url
+ seq11++;remote11={};engine11=false;workerName='https://'+url
  if(ok)localStorage.setItem('again-worker-v1',workerName)
  draft=val('msg');connection=key;showSettings=false;err='';checkText='正在核对四个应用…';chatRender()
  return checkApps(++checkId)
@@ -1095,7 +1180,7 @@ async function checkApps(id){
  const status=$('checkStatus')
  if(status){status.textContent=text;status.hidden=!showSettings&&text==='四个应用已核对 · 记忆库可读'}
 }
-function disconnectChat(){note8='';checkId++;checkText='';cancelChat();draft=val('msg');connection='';showSettings=false;chatRender()}
+function disconnectChat(){seq11++;remote11={};engine11=false;note8='';checkId++;checkText='';cancelChat();draft=val('msg');connection='';showSettings=false;chatRender()}
 async function askDify(query,p,signal,message){
  const user=p.difyUser??=crypto.randomUUID()
  const res=await fetch(workerName+['/chat','/chat/finance','/chat/leed','/chat/fitness'][kind(p)],{method:'POST',signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+connection,'Content-Type':'application/json'},body:JSON.stringify({inputs:{},query,message,user,conversation_id:p.conversation||'',response_mode:'blocking'})})
