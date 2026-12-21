@@ -458,7 +458,7 @@ function afterChat(q,k,turn){
  c.last=date();delete c.prompt
  if(isMemoryCmd(q))return
  if(!/今天|今晚|这次|暂时|现在|这回|这一题|先别记|不要记|不用记/.test(q))for(const [key,v] of observePreference(q))c.prefs[key]=v
- if(/弄懂了|想通了|解决了|明白了|不用再问|不再跟进/.test(q)&&!/没(有)?(弄懂|想通|解决|明白)/.test(q))delete c.open[k]
+ if(/弄懂了|想通了|解决了|明白了|不用再问|不再跟进/.test(q)&&!/好像|可能|似乎|没(有)?(弄懂|想通|解决|明白)/.test(q))delete c.open[k]
  else if(/卡在|卡住|不会|没懂|分不清|不知道怎么|不敢|不理解|看不懂|搞不懂|没想通|弄不懂/.test(q)&&!c.muted&&!/别记|不要记|不用记|不要跟进|不必跟进/.test(q))
   c.open[k]={text:q.slice(0,70),day:date(),turn,gemma9:linked()}
 }
@@ -493,11 +493,11 @@ function changeStyle(key){
 }
 function preferences(){
  const c=companion()
- return '<h1>相处方式</h1><small>点一下就能改。明确说过的语气偏好和最近的卡点保存在本机。聊天会带上偏好、其他目标的期限和近期练习方向。</small>'+
+ return '<h1>相处方式</h1><small>点一下就能改。语气偏好、卡点和有用的讲法保存在本机。听懂了可以说「懂了」，不合适就说「换个讲法」。聊天会带上偏好、其他目标的期限和近期练习方向。</small>'+
  Object.entries(styles).map(([k,options],i)=>btn(['回答','解释','玩笑'][i]+' · '+(options[c.prefs[k]]||'随情况'),"changeStyle('"+k+"')",'line')).join('')+
  btn(c.muted?'重新开启跟进':'暂停主动跟进',"changeStyle('muted')",'line')+
  Object.entries(c.open).map(([k,o])=>'<p>'+esc(o.text)+'</p>'+btn('不再跟进这条','forgetCue('+Number(k)+')','line')).join('')+
- '<small>取消跟进不会删除聊天历史。Gemma 云端笔记可发「查看记忆」，按编号逐条删除。暂停跟进后不再附加卡点和收词摘要。</small>'+btn('回去聊聊',"go('welcome')",'line')
+ '<small>取消跟进不会删除聊天历史。Gemma 云端笔记可发「查看记忆」，按编号逐条删除。暂停跟进后不再向 Gemma 附加讲法建议、卡点和收词摘要。</small>'+btn('回去聊聊',"go('welcome')",'line')
 }
 function welcome(){
  const cue=brief()
@@ -638,7 +638,7 @@ function drawChat(){
  
  (showSettings?settingsView():'')+ (connection?'<small role="status" id="checkStatus" '+(showSettings||!checkText.startsWith('四个应用已核对')?'':'hidden')+'> '+esc(checkText)+'</small>':'')+
  '<div id="thread" aria-live="polite">'+(lines||'<div class="theirs">我在。</div>')+proposal+inline7()+(note8?'<div class="theirs">'+esc(note8)+'</div>':'')+'<small id="back7" role="status"></small>'+(busy?'<small>想一下…</small>':'')+(err?'<p class="err">'+esc(err)+'</p>':'')+'</div>'+
- (!busy&&!preview&&timeline(p).at(-1)?.turn===p.dialog?.at(-1)?.turn&&p.dialog?.at(-1)?.role==='assistant'&&!p.resolved?.includes(p.dialog.at(-1).turn)&&p.dialog.at(-1).turn?btn('这一点聊通了','resolveChat()','line'):'')+
+ (!busy&&!preview&&timeline(p).at(-1)?.turn===p.dialog?.at(-1)?.turn&&p.dialog?.at(-1)?.role==='assistant'&&!p.resolved?.includes(p.dialog.at(-1).turn)&&p.dialog.at(-1).turn?feedback10(p):'')+
  '<form id="composer" onsubmit="sendChat();return false"><textarea rows="2" id="msg" aria-label="和陪练聊天" maxlength="1200" placeholder="说点什么…" '+(busy?'disabled':'')+'>'+esc(draft)+'</textarea>'+(busy?btn('取消','cancelChat()'):'<button type="submit">发送</button>')+'</form>'+
  
  (p.undoPlan?btn('撤销上次调整','undoChat()','line'):'')+'</div>'
@@ -780,8 +780,8 @@ async function sendChat(){
  if(track!==kind(p)){
   p=activeChat=goalFor(track);preview=p.pending||null;err='';s.lastChat=track
  }
- if(/^(我|这点|终于|现在|已经|好像)*(想通|懂|弄懂|搞懂|明白)了[。！!]*$/.test(q)&&!preview&&p.dialog?.at(-1)?.turn&&!p.resolved?.includes(p.dialog.at(-1).turn)){
-  draft='';return resolveChat()
+ if((/^(我|这点|终于|现在|已经|这下|这次|这回|哦|啊|原来|[，, ])*(想通|懂|弄懂|搞懂|明白)了[呀啊啦。！!]*$/.test(q)||(linked()&&lastLesson10(p)&&/^(?:这招|这个例子|这样讲|这么讲|这个方法|这次)?(?:很|真|确实)?(?:有用|有帮助|讲明白了|听懂了)[啊呀。！!]*$/.test(q)))&&!preview&&p.dialog?.at(-1)?.turn&&!p.resolved?.includes(p.dialog.at(-1).turn)){
+  if(timeline(p).at(-1)?.turn===p.dialog.at(-1).turn){draft='';return resolveChat()}
  }
  if(isRest(q)||/^(今天|现在)?(先)?(别催我|别提醒我|到这里|收工|不想学了|不想练了|歇了)[。！!]*$/.test(q)){
   draft='';const c=companion();c.snooze=date();delete c.prompt
@@ -817,7 +817,9 @@ async function sendChat(){
  if(busy||p!==activeChat||view!=='chat'||val('msg')!==q||!connection)return
  busy=true;err='';controller=new AbortController()
  const use8=linked(),key8=connection
- const query=use8?payload8(p,ctx,q):guide.replace('雅思计划陪练',tracks[track]+'计划陪练')+(track?' 本目标不使用雅思卡，所有 cards 填 0。':'')+'\n上下文 '+JSON.stringify(contextFor(p,ctx,q))+'\n最新消息 '+q
+ const previous10=use8?lastLesson10(p):null
+ const tip10=use8?advice10(p,q,ctx):null
+ const query=use8?payload8(p,ctx,q,tip10):guide.replace('雅思计划陪练',tracks[track]+'计划陪练')+(track?' 本目标不使用雅思卡，所有 cards 填 0。':'')+'\n上下文 '+JSON.stringify(contextFor(p,ctx,q))+'\n最新消息 '+q
  draft='';(p.dialog??=[]).push({role:'user',text:q,at:Date.now()})
  chatRender()
  const timeout=setTimeout(()=>controller.abort(),80000)
@@ -828,8 +830,12 @@ async function sendChat(){
   if(localStorage.getItem('again-mobile-v1')!==stateBefore)throw Error('stale')
   const x=use8?interpret8(data,p,q,ctx):validateReply(data.answer.replace(/<think>[\s\S]*?<\/think>/gi,''),p)
   const turn=crypto.randomUUID()
+  const actual10=tip10&&!preview?(x.card7?.example?3:!data.tool?mode10(x.reply):null):null
+  const lesson10=actual10!=null?{reason:tip10.reason,mode:actual10}:undefined
+
+  if(tip10&&switch10(q)&&previous10)record10(p,previous10,false)
   const suggestion=track===0&&!quiet7(q)&&!x.plan&&!x.action7&&!x.plan7&&(x.card7||candidate)
-  p.dialog.push({role:'assistant',text:x.reply,at:Date.now(),...(use8?{gemma8:true,plan7:x.plan7,action7:x.action7}:{}),...(suggestion?{card7:suggestion}:{}),...(isMemoryCmd(q)?{}:{turn})})
+  p.dialog.push({role:'assistant',text:x.reply,at:Date.now(),...(use8?{gemma8:true,lesson10,plan7:x.plan7,action7:x.action7}:{}),...(suggestion?{card7:suggestion}:{}),...(isMemoryCmd(q)?{}:{turn})})
   afterChat(q,track,turn)
   p.dialog=p.dialog.slice(-30)
   if(data.conversation_id&&!checkText.startsWith('四个应用已核对')){checkId++;checkText=tracks[track]+'已收到回复'}
@@ -844,6 +850,8 @@ async function sendChat(){
 function resolveChat(){
  const p=activeChat,m=p.dialog?.at(-1)
  if(!m?.turn||busy||preview||p.resolved?.includes(m.turn))return
+ const lesson=linked()&&!companion().muted?lastLesson10(p):null
+ record10(p,lesson,true)
  ;(p.resolved??=[]).push(m.turn)
  p.resolved=p.resolved.slice(-16)
  const c=companion();delete c.open[kind(p)];delete c.prompt;c.last=date()
@@ -851,6 +859,7 @@ function resolveChat(){
  j.logs.push({day:date(),k:kind(p),q:'聊通了一个'+tracks[kind(p)]+'卡点',note:'',chat:true,turn:m.turn})
  j.logs=j.logs.slice(-80);j.extra=false;j.choice={day:date(),k:kind(p)}
  delete j.pause;replyDraft='';save();go()
+ if(lesson&&ok)toast('下次遇到「'+barriers[lesson.reason]+'」，先试「'+tactics[lesson.mode]+'」。')
 }
 function applyChat(){
  if(!preview||busy)return
@@ -878,7 +887,7 @@ const gemmaURL='https://phone.377280.xyz'
 const linked=()=>workerName===gemmaURL&&!!connection
 let note8=''
 function settingsView(){
- return '<section class="suggest"><label>Gemma · 主控口令 OWNER<input type="password" id="owner8" autocomplete="off" spellcheck="false"></label><small>口令仅本页使用。聊天记录保存在本机。仅向你的 Worker 发送本目标最近三轮 Gemma 对话、偏好、两周内未解决的 Gemma 卡点、最近收下的四个 Gemma 词条、近期安排、复习统计及本次消息，模型也会参考你主动保存的云端笔记。</small>'+btn('连接 Gemma','connect8()','solid')+(connection?btn('断开','disconnectChat()'):'')+'<details><summary>Dify 设置</summary>'+difySettings()+'</details></section>'
+ return '<section class="suggest"><label>Gemma · 主控口令 OWNER<input type="password" id="owner8" autocomplete="off" spellcheck="false"></label><small>口令仅本页使用。聊天记录保存在本机。仅向你的 Worker 发送本目标最近三轮 Gemma 对话、偏好、按本机反馈选出的讲法建议、两周内未解决的 Gemma 卡点、最近收下的四个 Gemma 词条、近期安排、复习统计及本次消息，模型也会参考你主动保存的云端笔记。</small>'+btn('连接 Gemma','connect8()','solid')+(connection?btn('断开','disconnectChat()'):'')+'<details><summary>Dify 设置</summary>'+difySettings()+'</details></section>'
 }
 async function request8(payload,key,signal){
  const res=await fetch(gemmaURL+'/again',{method:'POST',signal,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -898,6 +907,77 @@ async function connect8(){
   workerName=gemmaURL;connection=key;showSettings=false;err='';checkText='Gemma · 已连接';draft=val('msg');chatRender()
  }catch(e){if(id===checkId)toast(e.hint||'连接失败，请检查联动版 Worker。')}
 }
+// Use the same four methods as the practice screen. Learn only from explicit feedback.
+const switch10=q=>/^(?:我|这个|这样|这次|还是|依然|仍然|有点|完全|也|听了)*(?:没听懂|没看懂|没明白|没懂|不懂|看不懂|听不懂|没用|没帮助|不管用|换(?:一)?(?:个|种)(?:方法|思路|讲法|说法|方式))(?:啊|呀|呢|吧|了|试试|说说|讲讲|解释|[，,。！!\s])*$/u.test(q)
+function reason10(q){
+ if(/怕.{0,5}(错|失败|丢人)|不敢|怕开口/.test(q))return 1
+ if(/说不清|不会说|说不出|表达不出|不知道怎么说|讲不清/.test(q))return 3
+ if(/没力气|没精力|没劲|太累|好累|没动力/.test(q))return 2
+ if(/看不懂|没懂|不明白|没明白|不理解|分不清|区分不开|搞不懂|卡在|卡住|弄不懂|听不懂|有什么区别|怎么区分|没看懂|看不明白|不太懂|没搞明白|怎么辨析/.test(q))return 0
+ return null
+}
+function mode10(text){
+ if(/照着|跟着读|跟读|套用|模仿|仿写|句型模板|照搬/.test(text))return 1
+ if(/一小步|只(?:做|读|写|说|练|看|选)一|先做一步|只要.{0,6}就好/.test(text))return 2
+ if(/比如|例如|举个例|打个比方|假设|想象一下|好比|举例|这个例子|拿.{1,8}来说/.test(text))return 3
+ if(/关键在|关键是|区别在|核心区别|重点是|只看|对比一下|找出关键/.test(text))return 0
+ return null
+}
+function lastLesson10(p){
+ const m=p.dialog?.at(-1)
+ if(!m?.lesson10||!m.gemma8||p.resolved?.includes(m.turn)||m.turn!==timeline(p).at(-1)?.turn||m.at<Date.now()-day)return null
+ return m.lesson10
+}
+function advice10(p,q,stats){
+ if(companion().muted||quiet7(q)||/只想倾诉|别教我|别讲了|别记|不想学|不要建议|先听我说/.test(q))return null
+ const prev=lastLesson10(p)
+ const again=prev&&switch10(q)
+ const reason=again?prev.reason:reason10(q)
+ if(reason==null)return null
+ const h=p.help,win=h?.wins?.[reason]?.mode,rec=stats?.recall
+ const difficult=rec?.reason===reason&&rec.rating<3&&(!h?.methodsCleared||rec.date>h.methodsCleared)&&(!h?.wins?.[reason]||rec.date>h.wins[reason].day)
+ const avoid=again?prev.mode:difficult?rec.mode:h?.rejected?.[reason]
+ const requested=/别举例|不要举例|先讲原理|不用举例/.test(q)?0:/先举例|举个例|来个例子/.test(q)?3:null
+ const pick=requested??[win,...routes[reason]].find(i=>i!=null&&i!==avoid)
+ const detail=['只指出一处关键差别','给一个可以照着做的示范','只留一个很小的起步动作','用一个新的日常例子解释'][pick]
+ return {reason,avoid,hint:{卡点:barriers[reason],可尝试:detail,本次避开:pick===avoid?undefined:tactics[avoid],依据:again?'刚才的讲法没讲通':pick===win?'曾有帮助':'备选',原则:'本次明确要求优先，不提记录。不强行教学，累了先听。'}}
+}
+function record10(p,lesson,yes){
+ if(!lesson||companion().muted)return
+ const {reason:r,mode:m}=lesson
+ const h=p.help??={days:[],wins:{}}
+ if(yes){
+  h.wins[r]={mode:m,day:date()}
+  if(h.rejected)delete h.rejected[r]
+ }else{
+  ;(h.rejected??={})[r]=m
+  if(h.wins[r]?.mode===m)delete h.wins[r]
+ }
+}
+function feedback10(p){
+ const l=lastLesson10(p)
+ if(!linked()||!l||companion().muted)return btn('这一点聊通了','resolveChat()','line')
+ return '<div class="row">'+btn('有用 · '+tactics[l.mode],'resolveChat()')+btn('换个讲法','retry10()')+'</div>'
+}
+function retry10(){
+ if(busy||!linked()||!lastLesson10(activeChat))return
+ if(val('msg'))return toast('输入框里还有话，先发出去吧。')
+ $('msg').value='换个讲法';return sendChat()
+}
+function methods10(p){
+ return barriers.flatMap((b,r)=>{
+  const win=p.help?.wins?.[r],skip=p.help?.rejected?.[r]
+  return [win?b+' → '+tactics[win.mode]:'',skip!=null?b+' · 暂不优先用「'+tactics[skip]+'」':''].filter(Boolean)
+ })
+}
+function clearMethods10(){
+ if(busy||!activeChat?.help)return
+ draft=val('msg')
+ activeChat.help.wins={}
+ delete activeChat.help.rejected
+ activeChat.help.methodsCleared=date()
+ save();note8='已清除本目标的方法偏好。聊天、词卡和练习进度保留。';chatRender()
+}
 function recall9(p,q=''){
  const c=companion(),k=kind(p),o=c.open[k]
  const prefs={...c.prefs,...Object.fromEntries(observePreference(q))}
@@ -907,11 +987,11 @@ function recall9(p,q=''){
 }
 function recallText9(p){
  const r=recall9(p)
- return ['本机 · '+p.title,'相处方式：'+(r.偏好.join('、')||'随情况'),r.尚未解决?'上次卡在：'+r.尚未解决.join(' · '):'',r.最近收下的词.length?'收过的词：'+r.最近收下的词.join('、'):'','可在「相处方式」修改偏好或取消跟进。'].filter(Boolean).join('\n')
+ return ['本机 · '+p.title,'相处方式：'+(r.偏好.join('、')||'随情况'),...methods10(p),r.尚未解决?'上次卡在：'+r.尚未解决.join(' · '):'',r.最近收下的词.length?'收过的词：'+r.最近收下的词.join('、'):'','可在「相处方式」修改偏好或取消跟进。'].filter(Boolean).join('\n')
 }
 function memoryPanel9(){
  if(!linked()||busy)return ''
- return btn('查看记忆','inspect9()')+btn('记住一句','compose9()')+(activeChat?.words9?.length?btn('清除收词摘要','clearWords9()'):'')
+ return btn('查看记忆','inspect9()')+btn('记住一句','compose9()')+(methods10(activeChat).length?btn('清除方法偏好','clearMethods10()'):'')+(activeChat?.words9?.length?btn('清除收词摘要','clearWords9()'):'')
 }
 function clearWords9(){
  if(!linked()||busy||!activeChat)return
@@ -941,14 +1021,14 @@ function memoryCommand9(q){
  if(/^(?:记住$|记住\s*[:：]|忘记\s*[#\d]|忘记$|清空记忆|确认清空记忆|记忆帮助)/.test(q))return '记忆帮助'
  return ''
 }
-function payload8(p,stats,text){
+function payload8(p,stats,text,tip=advice10(p,text,stats)){
  const turns=[]
  const history=p.dialog||[]
  for(let i=1;i<history.length;i++){
   const a=history[i],u=history[i-1]
   if(a.gemma8&&u.role==='user'&&a.role==='assistant')turns.push(['['+date(new Date(u.at))+'] '+u.text.slice(0,500),a.text.slice(0,500)])
  }
- const context=JSON.stringify({记忆:recall9(p,text),使用说明:'用户现在说的优先。只在相关时自然接上，不复述资料。卡点可能已解决，收词不代表学会。只想倾诉时不派任务。明确每天练习就不要自行改成休息。',today:date(),pendingDeadline:preview?.due||null,goal:p.title.slice(0,120),deadline:p.due||null,dates:Array.from({length:7},(_,i)=>shift(i)),current:(preview?.schedule||p.schedule||[]).filter(d=>d.date>=date()&&d.date<=shift(6)).slice(0,7).map(d=>[d.date,d.minutes,d.cards,d.task.slice(0,120),!!d.done]),dueCards:stats.due,reviewedToday:stats.today})
+ const context=JSON.stringify({记忆:recall9(p,text),讲法:tip?.hint,使用说明:'用户现在说的优先。只在相关时自然接上，不复述资料。卡点可能已解决，收词不代表学会。只想倾诉时不派任务。明确每天练习就不要自行改成休息。',today:date(),pendingDeadline:preview?.due||null,goal:p.title.slice(0,120),deadline:p.due||null,dates:Array.from({length:7},(_,i)=>shift(i)),current:(preview?.schedule||p.schedule||[]).filter(d=>d.date>=date()&&d.date<=shift(6)).slice(0,7).map(d=>[d.date,d.minutes,d.cards,d.task.slice(0,120),!!d.done]),dueCards:stats.due,reviewedToday:stats.today})
  return {text,turns:turns.slice(-3),context}
 }
 function interpret8(data,p,q,stats){
