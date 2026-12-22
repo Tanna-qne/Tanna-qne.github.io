@@ -1,11 +1,64 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://*.workers.dev https://phone.377280.xyz; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="又见"><meta name="theme-color" content="#f8faf7"><title>又见 · 今天</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://*.workers.dev https://phone.377280.xyz; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="又见"><meta name="theme-color" content="#f8faf7"><title>又见 · 今天</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8faf7;color:#18352a;font:16px/1.6 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere}main{max-width:540px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 25px calc(60px + env(safe-area-inset-bottom))}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:clamp(42px,11vh,105px)}strong{color:#176448;font: bold 23px serif;letter-spacing:.14em}h1{font-size:clamp(26px,6vw,32px);font-weight:600;line-height:1.42;margin:12px 0 24px}button,summary{font:inherit;font-weight:500;color:#176448;border:none;background:none;cursor:pointer;min-height:46px;padding:10px 0;touch-action:manipulation}button:active{opacity:.65}.solid{background:#176448;border-radius:12px;color:white;width:100%;padding:14px;margin-top:20px}.row button{flex:1}header button{padding:0 12px;margin-right:-12px;font-size:22px;letter-spacing:2px}input,textarea,select{display:block;font:inherit;color:inherit;width:100%;min-width:0;border:none;border-bottom:1px solid #c7d5cb;padding:12px 0;border-radius:0;background:none;margin-bottom:18px}input:focus,textarea:focus{outline:none;border-bottom-color:#176448}input[type=date]{min-height:50px;text-align:left}textarea{min-height:96px}label,small{font-size:14px;color:#51695d}label input,label textarea{font-size:17px}p{white-space:pre-line}details{border-bottom:1px solid #dee6df;padding:6px 0}summary{list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right}details[open] summary:after{content:'−'}.note{border-left:2px solid #afcdb9;padding-left:13px;color:#426051}.line{width:100%;text-align:left;border-bottom:1px solid #dee6df;padding:15px 0}#tip{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);background:#18352a;color:white;padding:12px 18px;width:max-content;max-width:88%;border-radius:12px;pointer-events:none}#warning{color:#984125}
 body.talk header{margin-bottom:15px}.chat .row button{flex:0 0 auto;font-size:14px}.mine,.theirs{max-width:90%;white-space:pre-line;margin:13px 0}.mine{margin-left:auto;background:#e4f1e7;padding:10px 15px;border-radius:16px 16px 3px 16px}.theirs{padding:5px 0}.suggest{background:white;border:1px solid #dbe7de;padding:16px;border-radius:16px;margin:12px 0}.suggest .solid{margin-top:8px}.suggest input{margin-bottom:6px}.suggest p{margin:10px 0}#composer{display:flex;align-items:flex-end;gap:10px;position:sticky;bottom:0;background:#f8faf7;padding:12px 0;z-index:2}#msg{font-size:16px;min-height:55px;max-height:180px;margin:0;flex:1;resize:vertical;border:1px solid #b6cdbf;background:white;padding:10px 14px;border-radius:14px}#composer button{background:#176448;color:white;border-radius:14px;padding:8px 14px}.err{color:#9c412a}
 .sentence{font-size:22px;line-height:1.5}.suggest summary{font-size:15px}#helpFeedback .row{margin-top:6px}
 .say{display:flex;gap:8px;align-items:center;margin-top:26px;border-bottom:1px solid #bdcec3}.say input{flex:1;border:none;margin:0}.say button{padding:10px 14px}.say input::placeholder{font-size:14px}.sentence{font-size:18px}.note{font-size:16px}#page h1{font-size:26px}#page .row{gap:4px}.hello{padding-top:7vh}.hello h1{font-size:clamp(23px,5vw,30px);overflow-wrap:anywhere}.hello #composer{position:static;display:block}.hello textarea{border:1px solid #d9e5dd;border-radius:16px;padding:16px;background:#fff;font-size:17px}.hello #composer button{width:100%;margin-top:8px;padding:13px}.hello .row button{font-size:15px}.chat .mine,.chat .theirs{overflow-wrap:anywhere}.chat small:not([hidden]){display:block}
+#installAgain{width:min(360px,90vw);border:0;border-radius:24px;padding:26px;background:#f8faf7;color:#18352a}#installAgain::backdrop{background:#0b291d66}#installAgain img{border-radius:15px}#installAgain h2{font-size:22px;margin:10px 0}#installAgain p{line-height:1.75}#installAgain small{display:block}
 </style>
-<main><header><strong>又见</strong><button id="menu" aria-label="更多" onclick="navigateAgain()">•••</button></header><div id="page"></div><small id="warning"></small></main><div role="status" id="tip" hidden></div>
+<main><header><strong>又见</strong><button id="menu" aria-label="更多" onclick="navigateAgain()">•••</button></header><small role="status" id="offlineAgain" hidden></small><div id="page"></div><small id="warning"></small></main><div role="status" id="tip" hidden></div>
+<dialog id="installAgain" aria-labelledby="installTitle">
+<img src="./icon180.png" width="64" height="64" alt="">
+<h2 id="installTitle">把又见放到主屏幕</h2>
+<p id="installSteps"></p>
+<small>首次从桌面打开时，请保持联网。若看不到原有进度，请回原浏览器查看，先别清除数据。</small>
+<button type="button" class="solid" onclick="this.parentElement.close()">知道了</button>
+</dialog>
+<script>
+const installedAgain = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
+let installPromptAgain
+window.addEventListener('beforeinstallprompt', event => {
+ event.preventDefault()
+ installPromptAgain = event
+ const button = document.getElementById('installButton')
+ if(button) button.textContent = '安装又见'
+})
+window.addEventListener('appinstalled', () => {
+ installPromptAgain = null
+ document.getElementById('installButton')?.remove()
+})
+async function installAgainApp(){
+ if(installedAgain())return
+ if(installPromptAgain){
+  const prompt = installPromptAgain
+  installPromptAgain = null
+  try {await prompt.prompt();return} catch {}
+ }
+ const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
+ document.getElementById('installSteps').textContent = ios
+  ? '用 Safari 打开此页，轻点「共享」→「添加到主屏幕」。如果看到「作为网页 App 打开」，请打开它，再点「添加」。'
+  : /Android/.test(navigator.userAgent)
+  ? '用 Chrome 打开此页，轻点右上角 ⋮ →「添加到主屏幕」→「安装」。'
+  : 'iPhone 用 Safari 打开此页，点「共享」→「添加到主屏幕」。安卓用 Chrome 打开菜单，选择「添加到主屏幕」或「安装应用」。'
+ document.getElementById('installAgain').showModal()
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {
+ document.getElementById('offlineAgain').textContent='离线启动暂不可用，联网后可正常使用。'
+ document.getElementById('offlineAgain').hidden=false
+})
+function updateNetworkAgain(){
+ const note = document.getElementById('offlineAgain')
+ note.hidden=navigator.onLine
+ note.textContent='当前离线，可以查看本机计划。联网后再发送聊天消息。'
+}
+window.addEventListener('online',updateNetworkAgain)
+window.addEventListener('offline',updateNetworkAgain)
+updateNetworkAgain()
+if(location.hash==='#install'){
+ history.replaceState(null,'',location.pathname+location.search)
+ if(!installedAgain())installAgainApp()
+}
+</script>
 <script>
 
 const $=id=>document.getElementById(id),day=86400000,now=()=>new Date(),date=(d=now())=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),shift=n=>date(new Date(+now()+n*day)),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -584,6 +637,7 @@ function go(v='home',n=0){
  }else if(v=='quiz'){html=quizPage(real?p:null)
  }else if(v=='review'){html='<small>Quizlet · '+esc(p.title)+'</small><h1>下次想再练什么？</h1><textarea id="qlog" aria-label="复习记录" placeholder="例如，还是分不清 False 和 Not Given"></textarea>'+btn('记下','logQuiz()','solid')
  }else if(v=='more'){
+ if(!installedAgain())html+='<button class="line" id="installButton" onclick="installAgainApp()">添加到主屏幕</button>'
  html+=btn('手机联动',"go('hub')",'line')+btn('相处方式与跟进',"go('preferences')",'line')+btn('做三分钟',"go('home')",'line')
  html+=btn(real?'当前计划 · '+esc(p.title):'定个截止日期',"go('plan')",'line')+btn('换个方向',"go('switch')",'line')+btn('走过的小步',"go('pocketHistory')",'line')
  let options=s.projects.map((q,i)=>q.sample?'':'<option value="'+i+'" '+(s.current==i?'selected':'')+'>'+esc(q.title)+'</option>').join('')
