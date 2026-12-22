@@ -1,0 +1,32 @@
+import worker from './worker.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import {timingSafeEqual} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+crypto.subtle.timingSafeEqual=timingSafeEqual
+const db=new DatabaseSync(':memory:')
+db.exec(readFileSync('schema.sql','utf8'))
+const OWNER='a'.repeat(64), DEVICE='b'.repeat(64)
+const env={OWNER,DEVICE,DB:{prepare(sql){
+ const s=db.prepare(sql)
+ return {run:()=>s.run(),first:()=>s.get(),all:()=>({results:s.all()}),bind(...args){return {first:()=>s.get(...args),run:()=>({meta:s.run(...args)})}}}
+}}}
+const nodes={},document={addEventListener(){},body:{classList:{toggle(){}}},getElementById(id){return nodes[id]??={querySelector(){return null},setAttribute(){},value:''}}},window={addEventListener(){},scrollTo(){}},location={hash:''},requestAnimationFrame=()=>{},store={},localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}
+let result8
+env.AI={run:async(model,params)=>{
+ assert.equal(params.tools.length,4)
+ return {choices:[{message:result8}]}
+}}
+const origin8='https://tanna-qne.github.io'
+const history={replaceState(){}},sessionStorage=localStorage
+const fetch=(url,opt)=>worker.fetch(new Request(url,{...opt,headers:{...opt.headers,Origin:origin8}}),env)
+location.href=origin8+'/again/'
+const oldGet=document.getElementById
+document.getElementById=id=>id==='reviewPane'?nodes[id]:oldGet(id)
+document.body.appendChild=p=>nodes[p.id]=p
+document.createElement=()=>({
+ setAttribute(){}, showModal(){this.open=true},close(){this.open=false},
+ remove(){delete nodes[this.id]},children:{},
+ querySelector(q){return this.children[q]??={}}
+})

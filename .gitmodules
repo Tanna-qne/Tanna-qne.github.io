@@ -1,0 +1,12 @@
+[submodule "again/references/unstuck-coach"]
+	path = again/references/unstuck-coach
+	url = https://github.com/simongonzalezdc/unstuck-coach.git
+[submodule "again/references/continuity"]
+	path = again/references/continuity
+	url = https://github.com/vaibhav4046/continuity.git
+[submodule "again/references/mindsecretary"]
+	path = again/references/mindsecretary
+	url = https://github.com/ginkida/mindsecretary.git
+[submodule "again/references/gh-aw"]
+	path = again/references/gh-aw
+	url = https://github.com/github/gh-aw.git
