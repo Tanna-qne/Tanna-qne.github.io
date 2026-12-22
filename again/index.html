@@ -5,6 +5,13 @@ body.talk header{margin-bottom:15px}.chat .row button{flex:0 0 auto;font-size:14
 .sentence{font-size:22px;line-height:1.5}.suggest summary{font-size:15px}#helpFeedback .row{margin-top:6px}
 .say{display:flex;gap:8px;align-items:center;margin-top:26px;border-bottom:1px solid #bdcec3}.say input{flex:1;border:none;margin:0}.say button{padding:10px 14px}.say input::placeholder{font-size:14px}.sentence{font-size:18px}.note{font-size:16px}#page h1{font-size:26px}#page .row{gap:4px}.hello{padding-top:7vh}.hello h1{font-size:clamp(23px,5vw,30px);overflow-wrap:anywhere}.hello #composer{position:static;display:block}.hello textarea{border:1px solid #d9e5dd;border-radius:16px;padding:16px;background:#fff;font-size:17px}.hello #composer button{width:100%;margin-top:8px;padding:13px}.hello .row button{font-size:15px}.chat .mine,.chat .theirs{overflow-wrap:anywhere}.chat small:not([hidden]){display:block}
 #installAgain{width:min(360px,90vw);border:0;border-radius:24px;padding:26px;background:#f8faf7;color:#18352a}#installAgain::backdrop{background:#0b291d66}#installAgain img{border-radius:15px}#installAgain h2{font-size:22px;margin:10px 0}#installAgain p{line-height:1.75}#installAgain small{display:block}
+body:has(#reviewPane[open]){overflow:hidden}
+#reviewPane{margin:auto;width:min(100%,620px);height:100vh;height:100dvh;max-width:100%;max-height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#f4f8f4;border:0;color:inherit;overscroll-behavior:contain}
+#reviewPane[open]{display:flex;flex-direction:column}
+#reviewPane::backdrop{background:#10271f70}
+.reviewBar{display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-bottom:1px solid #dce8df}
+#reviewPane iframe{width:100%;border:0;flex:1;min-height:0}
+@media(min-width:680px){#reviewPane{height:92dvh;border-radius:22px}}
 </style>
 <main><header><strong>又见</strong><button id="menu" aria-label="更多" onclick="navigateAgain()">•••</button></header><small role="status" id="offlineAgain" hidden></small><div id="page"></div><small id="warning"></small></main><div role="status" id="tip" hidden></div>
 <dialog id="installAgain" aria-labelledby="installTitle">
@@ -387,7 +394,7 @@ function pocketHome(){
  const short=j.light===today
  const title=q
  const planned=k===0&&d?.cards&&!short
- const jump=btn('先练 1 张卡',"location.href='./cards/?limit=1'",'solid')
+ const jump=btn('先练 1 张卡',"openReview7(null,1)",'solid')
  return tag+'<small> · '+(short?'先看一句':'约 3 分钟')+'</small>'+
  (back?'<p class="note">'+esc(back)+'</p>':'')+
  '<h1>'+esc(title)+'</h1>'+
@@ -612,7 +619,7 @@ function go(v='home',n=0){
  if(today){
  html='<small>'+esc(p.title)+' · '+p.due+' 截止</small><h1>'+esc(today.done?'今天练完了':today.task)+'</h1><small>'+(today.minutes?today.minutes+' 分钟':'今天休息')+'</small>'
  if(!today.done&&today.minutes)html+='<div id="cue"></div>'
- if(!today.done&&today.cards)html+=btn('练 '+today.cards+' 张卡', "location.href='./cards/?limit="+today.cards+"'",'solid')
+ if(!today.done&&today.cards)html+=btn('练 '+today.cards+' 张卡', "openReview7(null,"+today.cards+")",'solid')
  if(!today.done&&today.minutes)html+='<div class="row"><div id="manualHelp">'+btn('我卡住了','startHelp()')+'</div>'+btn('今天练完了','finishDay()')+'</div>'
  }else if(rest.length){
  if(last&&['下一步','卡点'].includes(last[1]))html+='<p class="note">'+esc(last[2])+'</p>'
@@ -623,7 +630,7 @@ function go(v='home',n=0){
  const upcoming=(p.schedule||[]).filter(x=>x.date>date())
  if(p.schedule?.some(d=>d.minutes&&!d.done&&d.date>=date()))html+=btn('导出计划到日历','plan6()','line')
  if(upcoming.length)html+='<details><summary>接下来的安排</summary>'+scheduleList(upcoming)+'</details>'
- if(isExam(p)&&!today)html+=btn('雅思口语 · 练 5 张卡',"location.href='./cards/'",'line')
+ if(isExam(p)&&!today)html+=btn('雅思口语 · 练 5 张卡',"openReview7(null,5)",'line')
  }
  }else if(v=='stuck'){
  html='<small>'+esc(taskOf(trial.p))+'</small><h1>卡在哪里？</h1>'+barriers.map((x,i)=>btn(x,'chooseHelp('+i+')','line')).join('')
@@ -642,7 +649,7 @@ function go(v='home',n=0){
  html+=btn(real?'当前计划 · '+esc(p.title):'定个截止日期',"go('plan')",'line')+btn('换个方向',"go('switch')",'line')+btn('走过的小步',"go('pocketHistory')",'line')
  let options=s.projects.map((q,i)=>q.sample?'':'<option value="'+i+'" '+(s.current==i?'selected':'')+'>'+esc(q.title)+'</option>').join('')
  if(real)html+=(s.projects.filter(q=>!q.sample).length>1?'<select aria-label="切换目标" onchange="s.current=+this.value;resetFocus();save();go()">'+options+'</select>':'')+btn('回顾',"go('history')",'line')+(rest.length?btn('调整目标',"go('edit')",'line'):'')
- html+=btn('和又见聊计划','chatStart()','line')+btn('雅思口语 · 练 5 张卡',"location.href='./cards/'",'line')+btn('Quizlet',"go('quiz')",'line')+btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
+ html+=btn('和又见聊计划','chatStart()','line')+btn('雅思口语 · 练 5 张卡',"openReview7(null,5)",'line')+btn('Quizlet',"go('quiz')",'line')+btn('新建目标',"go('new')",'line')+'<details><summary>愿望</summary>'+s.wishes.map(w=>'<p>'+esc(w.name)+(w.done?' ✓':'')+'</p>').join('')+'<input id="wish" aria-label="愿望" placeholder="想要什么？"><select id="cost" aria-label="奖励档位"><option value="100">小愿望</option><option value="1500">大愿望</option><option value="2500">长期愿望</option></select>'+btn('加入清单','wish()')+'</details><p><small>记录仅保存在当前浏览器。</small></p>'
  html+=memoryView(examOrCurrent())
  }else if(v=='history'){
  let start=shift(-((now().getDay()+6)%7)),all=p.history.slice().reverse(),list=a=>a.map(x=>'<small>'+x[0]+' · '+x[1]+'</small><p>'+esc(x[2])+'</p>').join('')
@@ -691,7 +698,7 @@ function drawChat(){
  if(!p)return ''
  const lines=timeline(p).map(m=>'<div class="'+(m.role==='user'?'mine':'theirs')+'">'+esc(m.text)+'</div>').join('')
  const proposal=preview&&!busy?'<section class="suggest"><b>'+esc(p.title)+' · 待调整</b><small> · '+(preview.due!==p.due?(p.due?'截止日从 '+esc(p.due)+' 改为 ':'截止日 ')+preview.due:'截止日不变')+'</small>'+scheduleList(preview.schedule)+btn(p.due&&preview.due!==p.due?'确认改期并采用':'采用调整','applyChat()','solid')+btn('放弃这版','discardProposal()')+'</section>':''
- return '<div class="chat"><details><summary>聊天设置</summary><div class="row">'+btn('相处方式',"openPrefs()")+memoryPanel9()+btn(connection?'连接设置':'连接又见','toggleConnection()')+'</div>'+panel11()+'</details>'+
+ return '<div class="chat"><details><summary>聊天设置</summary><div class="row">'+btn('相处方式',"openPrefs()")+memoryPanel9()+btn(connection?'连接设置':'连接又见','toggleConnection()')+'</div>'+panel11()+btn('雅思 · 练一张再回来',"openReview7(null,1)",'line')+'</details>'+
  
  (showSettings?settingsView():'')+ (connection?'<small role="status" id="checkStatus" '+(showSettings||!checkText.startsWith('四个应用已核对')?'':'hidden')+'> '+esc(checkText)+'</small>':'')+
  '<div id="thread" aria-live="polite">'+(lines||'<div class="theirs">我在。</div>')+proposal+inline7()+(note8?'<div class="theirs">'+esc(note8)+'</div>':'')+'<small id="back7" role="status"></small>'+(busy?'<small>想一下…</small>':'')+(err?'<p class="err">'+esc(err)+'</p>':'')+'</div>'+
@@ -836,6 +843,17 @@ async function sendChat(){
  if(!busy&&offer?.at===p.dialog?.at(-1)?.at&&offer?.role==='assistant'&&!offer.hidden7&&/^(好|好呀|好啊|行|可以|来|来吧|练一下|练一张|来一张|收下|收了|记下来|帮我记下来|开始复习)[。！!]*$/.test(q)){
   if(offer.card7){$('msg').value='';draft='';return learn7()}
   if(offer.plan7){$('msg').value='';draft='';return openReview7(offer.plan7.deck,offer.plan7.n)}
+ }
+ if(/^(?:帮我|我想|先|直接)?(?:来|练|背|复习|考我)(?:一|1)张(?:雅思)?(?:词?卡片?)?[吧呀啊。！!]*$/.test(q)){
+  busy=true
+  try{
+   const stats=await reviewStats(examGoal())
+   if(view!=='chat'||activeChat!==p||val('msg')!==q)return
+   const {plan7}=arrange7(stats,q,1)
+   $('msg').value='';draft=''
+   busy=false
+   return openReview7(plan7?.deck,1)
+  }finally{busy=false}
  }
  const track=!quiet7(q)&&(/加入复习|记单词|复习词|[a-zA-Z]{3,}.{0,10}(这个词|又忘了|什么意思)/.test(q)||capture7(q,p))?0:routeChat(q,kind(p))
  if(track!==kind(p)){
@@ -1474,10 +1492,64 @@ function reviewLatest7(){
  const a=latest7()?.plan7
  if(a)openReview7(a.deck,a.n)
 }
+// Keep the chat document alive while the same-origin deck is open.
 function openReview7(deck,n){
- if(view==='chat'&&$('msg'))draft=val('msg')
- try{sessionStorage.setItem('again-back7',JSON.stringify({at:Date.now(),draft,k:s.lastChat??0}))}catch{}
- location.href='./cards/?'+(deck?'deck='+deck+'&':'')+'limit='+n
+ if(busy||$('reviewPane'))return
+ const url=new URL('./cards/',location.href)
+ if(deck)url.searchParams.set('deck',deck)
+ if(n)url.searchParams.set('limit',n)
+ const pane=document.createElement('dialog')
+ pane.id='reviewPane'
+ pane.setAttribute('aria-label','雅思练习')
+ const start=Date.now(),source=view
+ const label=source==='chat'?'回到聊天':source==='welcome'?'回到首页':'返回原处'
+ pane.innerHTML='<div class="reviewBar"><button type="button">‹ '+label+'</button><small role="status">正在打开卡片…</small></div><iframe title="雅思卡片练习"></iframe>'
+ const frame=pane.querySelector('iframe'),status=pane.querySelector('small')
+ const timeout=setTimeout(()=>{status.textContent='加载较慢，检查网络后重试'},12000)
+ function finish(toChat=false){
+  if(!pane.open)return
+  clearTimeout(timeout)
+  pane.close()
+  pane.remove()
+  if(toChat&&view!=='chat'){
+   const unsent=$('opening')?.value||draft
+   chatStart(0)
+   if(unsent&&$('msg')){$('msg').value=unsent;draft=unsent}
+  }
+  if(view==='welcome')prompt7()
+  const target=$('back7')
+  reviewStats(examGoal()).then(stats=>{
+   if($('reviewPane'))return
+   const last=stats.forecast?.recent
+   if(!last||last.at<start)return
+   const summary='刚才那张选了「'+level[last.rating]+'」。'+(last.when>Date.now()?'下次在'+when7(last.when)+'。':'现在可以再试一次。')
+   if(target&&target.isConnected)target.textContent=summary
+   else if(view!=='welcome')toast(summary)
+  })
+ }
+ pane.querySelector('button').onclick=()=>finish()
+ pane.oncancel=e=>{e.preventDefault();finish()}
+ frame.onload=()=>{
+  try{
+   const doc=frame.contentDocument
+   if(!doc||doc.URL==='about:blank')return
+   const here=new URL(doc.URL)
+   if(here.pathname===new URL('./',location.href).pathname)return finish(here.hash==='#chat')
+   clearTimeout(timeout)
+   status.textContent=doc.getElementById('root')?'雅思练习':'卡片加载失败，请稍后重试'
+   doc.addEventListener('click',e=>{
+    const a=e.target.closest?.('a[href]')
+    if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target)return
+    const dest=new URL(a.href)
+    if(dest.origin===location.origin&&dest.pathname===new URL('./',location.href).pathname){
+     e.preventDefault();finish(dest.hash==='#chat')
+    }
+   },true)
+  }catch{status.textContent='卡片暂时打不开，可以先返回'}
+ }
+ frame.src=url.href
+ document.body.appendChild(pane)
+ pane.showModal()
 }
 function forecast7(cards,states,logs){
  const dates={},current=Date.now()
@@ -1554,6 +1626,7 @@ function restore7(){
 
 window.addEventListener('pageshow',e=>{if(e.persisted)restore7()})
 function openShortcut(){
+ if(window.parent!==window&&window.frameElement?.closest('#reviewPane'))return
  if((!location.hash||location.hash==='#chat')&&restore7())return
  const hit=location.hash.match(/^#result\/([a-f0-9-]{36})\/(success|error|cancel)(?:[?&].*)?$/)
  if(hit){
