@@ -46,5 +46,29 @@
 ["The median starting salary for graduates stood at £28,000.","the median … stood at · 中位数为","The median age of first-time buyers stood at 34 in 2025."],
 ["The mean is more sensitive to extreme values than the median is.","be sensitive to · 易受…影响","Demand for air travel is particularly sensitive to changes in household income."],
 ["A busy Saturday afternoon isn’t necessarily representative of a typical day at the café.","be representative of · 能代表","Rural households accounted for just 2% of the sample, so the results may not be representative of the population as a whole."],
-["Five rooms rent for £400, £450, £500, £550 and £600 a month. If only the highest rent rises, from £600 to £900, how do the mean and median change?","总增量除以五，再看中间值","The mean rises by £60 to £560 because the total goes up by £300 across five rooms. The median stays at £500 because the middle rent hasn’t changed."]]}
+["Five rooms rent for £400, £450, £500, £550 and £600 a month. If only the highest rent rises, from £600 to £900, how do the mean and median change?","总增量除以五，再看中间值","The mean rises by £60 to £560 because the total goes up by £300 across five rooms. The median stays at £500 because the middle rent hasn’t changed."]]},
+{"id":"2026-12-27","name":"样本与偏差","cards":[
+["The survey drew heavily on responses from regular bus users.","draw heavily on · 大量借助","The exhibition draws heavily on letters written by factory workers."],
+["Night-shift workers were under-represented in the sample.","be under-represented in · 在…中占比偏低","Small firms are under-represented on the advisory panel."],
+["People with strong opinions may be more inclined to leave a review.","be inclined to do · 倾向于做","I’d be more inclined to cycle if there were a separate bike lane."],
+["Leaving out short journeys could skew the average commute time upwards.","skew … upwards · 使…偏高","A handful of luxury flats skewed the average asking price upwards."],
+["A town surveyed commuters at a railway station. Of those surveyed, 80% took the train to work. What can we infer about commuters across the town?","限定分母，再说谁容易被漏掉","The 80% figure applies only to those surveyed. People who drive all the way to work are likely to be under-represented, so the sample may not reflect the town as a whole."]]},
+{"id":"2026-12-28","name":"意愿与行动","cards":[
+["Nearly half the respondents expressed an interest in taking evening classes.","express an interest in · 表示有兴趣","Several local firms have expressed an interest in funding the exhibition."],
+["Only a third of those who signed up actually turned up for the first session.","turn up for · 到场参加","I turned up for the interview half an hour early."],
+["The deposit put some applicants off accepting a place.","put someone off doing · 使人打消念头","The thought of changing trains twice put me off applying for the job."],
+["It’s hard to tell whether that initial enthusiasm will translate into regular attendance.","translate into · 转化为","Higher productivity doesn’t always translate into shorter working hours."],
+["Of 200 residents surveyed, 120 said they would use a new gym, but only 50 of those 120 joined in its first month. Did most of the interested residents join?","分母选谁？限定时间","No. Only about 42% of those who expressed an interest signed up in the first month, though some may have joined later."]]},
+{"id":"2026-12-29","name":"价格与负担","cards":[
+["The advertised rent excludes utility bills, which can add up over winter.","exclude · 不包括","The study excluded households with no internet access."],
+["Once you factor in the cost of parking, the train works out cheaper.","factor in · 把…算进去","The forecast factors in a seasonal decline in demand."],
+["For several years, wage growth failed to keep pace with rising rents.","keep pace with · 跟上","The number of training places has barely kept pace with demand."],
+["Travel costs eat into the savings I make by living further out.","eat into · 逐渐消耗","Extra paperwork has started to eat into the time nurses spend with patients."],
+["Monthly rent rose from £600 to £660 while monthly take-home pay rose from £2,000 to £2,400. Did rent take up a larger share of pay?","算两次占比，再用百分点作答","No. Although rent rose in absolute terms, it fell from 30% to 27.5% of take-home pay, a drop of 2.5 percentage points."]]},
+{"id":"2026-12-30","name":"节省与抵消","cards":[
+["Lower heating bills partly offset the rise in maintenance costs.","partly offset · 部分抵消","A rise in overseas sales partly offset weaker demand at home."],
+["The extra fare more than wiped out what we saved on the hotel.","more than wipe out · 抵消后还倒亏","The cost of repairs more than wiped out the profit from the first season."],
+["It took the café eight months to break even on its new coffee machine.","break even on · 在…上收支相抵","We need to sell another fifty tickets to break even on the concert."],
+["On balance, I’d take the slower route because it saves me two changes of train.","on balance · 权衡之下","On balance, the evidence favours extending the trial to smaller towns."],
+["A railcard costs £36 upfront and saves you £6 per return trip. How many return trips would you need to make before you were better off?","区分回本和开始省钱","I’d break even on the sixth trip. I’d only start saving money on the seventh, when I’d be £6 ahead overall."]]}
 ]
